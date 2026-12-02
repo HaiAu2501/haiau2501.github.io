@@ -983,6 +983,10 @@ img {
     color: var(--color-text-light);
 }
 
+#news .news-content-gold {
+    color: var(--color-motion-champagne-text);
+}
+
 /* ---------- Timeline (Education & Experience) ---------- */
 .timeline {
     display: flex;
