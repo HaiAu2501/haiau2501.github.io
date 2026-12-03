@@ -4,11 +4,14 @@
  */
 
 import { initPaperFigures } from './ongoing-visuals.js';
+import smileSmall from '../assets/story/boy-smile-800.webp';
+import smileLarge from '../assets/story/boy-smile.webp';
 import { initStoryEffects } from './story-effects.js';
 import { initCrayon } from './crayon.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initScrollChapters();
+    initMobileMenu();
     initGreeting();
     initNewsToggle();
     initPublicationAccordion();
@@ -71,17 +74,33 @@ function initGreeting() {
     const mascot = document.querySelector('.hello-mascot');
     if (!mascot) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // The smiling face is only needed after the welcome delay, so it stays off
+    // the critical path and loads once the page has finished loading.
+    const smile = mascot.querySelector('.mascot-smile');
+    const loadSmile = () => {
+        if (!smile || smile.getAttribute('src')) return;
+        smile.src = window.matchMedia('(max-width: 700px)').matches ? smileSmall : smileLarge;
+    };
+    if (document.readyState === 'complete') loadSmile();
+    else window.addEventListener('load', loadSmile, { once: true });
+
     function setSmile(smiling) {
+        // never swap to a face that has not arrived yet
+        if (smiling && smile && !(smile.complete && smile.naturalWidth)) {
+            loadSmile();
+            smile.addEventListener('load', () => setSmile(true), { once: true });
+            return;
+        }
         mascot.classList.toggle('is-smiling', smiling);
         mascot.setAttribute('aria-pressed', String(smiling));
     }
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let welcome;
     const observer = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
         observer.disconnect();
-        if (!reducedMotion.matches) welcome = window.setTimeout(() => setSmile(true), 850);
+        if (!reducedMotion.matches) welcome = window.setTimeout(() => setSmile(true), 1400);
     });
     observer.observe(mascot);
 
@@ -283,4 +302,34 @@ function initVisitorToggle() {
         button.setAttribute('aria-expanded', String(open));
         if (open && !document.querySelector('#mapmyvisitors')) initVisitorMap();
     });
+}
+
+/**
+ * Phones get one compact header row; the section links open as a panel.
+ */
+function initMobileMenu() {
+    const header = document.querySelector('.story-header');
+    const toggle = header?.querySelector('.story-menu-toggle');
+    const links = header?.querySelector('.story-nav-links');
+    if (!header || !toggle || !links) return;
+
+    const setOpen = open => {
+        header.classList.toggle('is-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+    };
+
+    toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-menu-open')));
+    links.addEventListener('click', event => {
+        if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('click', event => {
+        if (!header.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && header.classList.contains('is-menu-open')) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+    window.matchMedia('(min-width: 701px)').addEventListener('change', () => setOpen(false));
 }

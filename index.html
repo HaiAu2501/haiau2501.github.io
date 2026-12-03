@@ -31,7 +31,11 @@
     <header class="story-header">
         <nav class="story-nav" aria-label="Main navigation">
             <a class="story-wordmark" href="#hello">My little corner</a>
-            <div class="story-nav-links">
+            <button class="story-menu-toggle" type="button" aria-expanded="false" aria-controls="story-nav-links">
+                <span class="story-menu-label">Menu</span>
+                <span class="story-menu-icon" aria-hidden="true"></span>
+            </button>
+            <div class="story-nav-links" id="story-nav-links">
                 <a href="#about">About</a>
                 <a href="#news">News</a>
                 <a href="#education">Education</a>
@@ -51,11 +55,15 @@
             </div>
             <div class="hello-art">
                 <button class="hello-mascot" type="button" aria-label="Make the little boy smile" aria-pressed="false">
-                    <img class="mascot-neutral" src="/assets/story/boy.webp" width="1254" height="1254" alt="" fetchpriority="high">
-                    <img class="mascot-smile" src="/assets/story/boy-smile.webp" width="1254" height="1254" alt="" loading="eager">
+                    <picture>
+                        <source media="(max-width: 700px)" srcset="/assets/story/boy-800.webp">
+                        <img class="mascot-neutral" src="/assets/story/boy.webp" width="1254" height="1254" alt="" fetchpriority="high" decoding="async">
+                    </picture>
+                    <!-- the smiling face loads after the page, see initGreeting() -->
+                    <img class="mascot-smile" width="1254" height="1254" alt="" decoding="async">
                 </button>
                 <figure class="hello-photo">
-                    <img src="/assets/images/avatar.jpg" width="960" height="938" alt="Portrait of Nguyen Viet Tuan Kiet">
+                    <img src="/assets/images/avatar-280.webp" width="280" height="274" alt="Portrait of Nguyen Viet Tuan Kiet" decoding="async">
                     <figcaption>That’s me.</figcaption>
                 </figure>
             </div>
@@ -245,11 +253,21 @@
                 </div>
             </section>
 
-            <section id="publications" class="section">
-                <div class="chapter-heading">
-                    <h2 class="section-title">Publications</h2>
-                    <img class="chapter-sketch" src="/assets/story/boy-sketching-ideas-960.jpg" width="960" height="640" loading="lazy" alt="Blue pencil sketch of a boy drawing ideas: a light bulb, a rising chart and an arrow.">
+            <section id="new-ideas" class="story-idea" aria-labelledby="new-ideas-title">
+                <figure class="idea-art">
+                    <img src="/assets/story/boy-drawing-square.webp" width="720" height="720" loading="lazy" decoding="async" alt="Blue pencil sketch of a boy, seen from behind, drawing a star in the air.">
+                </figure>
+                <div class="idea-copy">
+                    <h2 id="new-ideas-title" class="idea-line">In search of new problems, new ideas, and real-world uses.</h2>
+                    <blockquote class="idea-quote">
+                        <p>The formulation of a problem is often more essential than its solution.</p>
+                        <footer><cite>Albert Einstein</cite></footer>
+                    </blockquote>
                 </div>
+            </section>
+
+            <section id="publications" class="section">
+                <h2 class="section-title">Publications</h2>
                 <div class="publication-metrics" aria-label="Publication metrics">
                     <div class="metric-card metric-card-red"><strong>03</strong><span>A* first author</span></div>
                     <div class="metric-card metric-card-champagne"><strong>12/12</strong><span>First author</span></div>
@@ -575,10 +593,10 @@
 
                     <figure class="pub-gallery" aria-labelledby="motif-gallery-caption">
                         <div class="pub-gallery-grid">
-                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-1.jpg"><img src="/assets/gallery/web/motif-1-thumb.jpg" width="640" height="480" loading="lazy" alt="Presenting MOTIF as an oral talk at AAAI 2026"></button>
-                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-3.jpg"><img src="/assets/gallery/web/motif-3-thumb.jpg" width="640" height="532" loading="lazy" alt="In front of the AAAI sign in Singapore"></button>
-                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-2.jpg"><img src="/assets/gallery/web/motif-2-thumb.jpg" width="480" height="640" loading="lazy" alt="The MOTIF poster at AAAI 2026"></button>
-                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-4.jpg"><img src="/assets/gallery/web/motif-4-thumb.jpg" width="480" height="640" loading="lazy" alt="Beside the MOTIF poster at AAAI 2026"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-1.webp"><img src="/assets/gallery/web/motif-1-thumb.webp" width="560" height="420" loading="lazy" decoding="async" alt="Presenting MOTIF as an oral talk at AAAI 2026"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-3.webp"><img src="/assets/gallery/web/motif-3-thumb.webp" width="560" height="466" loading="lazy" decoding="async" alt="In front of the AAAI sign in Singapore"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-2.webp"><img src="/assets/gallery/web/motif-2-thumb.webp" width="420" height="560" loading="lazy" decoding="async" alt="The MOTIF poster at AAAI 2026"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-4.webp"><img src="/assets/gallery/web/motif-4-thumb.webp" width="420" height="560" loading="lazy" decoding="async" alt="Beside the MOTIF poster at AAAI 2026"></button>
                         </div>
                         <figcaption id="motif-gallery-caption">MOTIF at AAAI 2026 in Singapore: the oral talk and the poster session.</figcaption>
                     </figure>
@@ -626,7 +644,7 @@
             <section id="by-the-sea" class="story-sea">
                 <h2 class="section-title">A moment by the sea</h2>
                 <figure class="story-interlude">
-                    <img src="/assets/story/boy-by-the-sea.webp" width="1536" height="1024" loading="lazy" alt="Blue pencil sketch of a boy sitting by the sea, watching three gulls.">
+                    <img src="/assets/story/boy-by-the-sea-800.webp" srcset="/assets/story/boy-by-the-sea-800.webp 800w, /assets/story/boy-by-the-sea.webp 1536w" sizes="(max-width: 700px) 100vw, 43rem" width="1536" height="1024" loading="lazy" decoding="async" alt="Blue pencil sketch of a boy sitting by the sea, watching three gulls.">
                 </figure>
             </section>
 

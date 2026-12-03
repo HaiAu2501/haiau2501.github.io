@@ -31,6 +31,10 @@ const SHAPES = {
     ],
     swirl: ['M25 24 C 25 22, 22 22, 22 24.5 C 22 28, 28 28.5, 28.5 23.5 C 29 17.5, 19.5 17, 18.5 24 C 17.5 31.5, 30 34, 33 25 C 36 15.5, 23 10, 15.5 16'],
     plane: ['M5 22 L43 8 L31 40 L23 28 Z', 'M23 28 L43 8', 'M23 28 L21.5 37 L27 31.5'],
+    bulb: [
+        'M24 5 C 13.5 5, 8.5 13.5, 11.5 21 C 13.5 26, 17.5 28.5, 17.5 33 L 30.5 33 C 30.5 28.5, 34.5 26, 36.5 21 C 39.5 13.5, 34.5 5, 24 5 Z',
+        'M19 37.5 L29 37.5', 'M20.5 42 L27.5 42', 'M21 24 L24 28 L27 24',
+    ],
 };
 
 const COLORS = {
@@ -98,6 +102,7 @@ export function initCrayon() {
     const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     decorateEmphasis(motion);
+    initIdeaSparks();
     initHighlighter(motion);
     if (motion) initTapDoodles();
 }
@@ -120,6 +125,163 @@ function decorateEmphasis(motion) {
                 drawStrokes(doodle, { delay: 0.35, duration: 1.1 });
             },
         });
+    });
+}
+
+// In the empty space above the words next to the ideas drawing, a little
+// constellation is sketched in the drawing's own pencil blue: stars mixed with
+// short curves. It stays a moment, fades, and is drawn again a little
+// differently. Only on wide screens, where that space exists.
+
+// Above the words next to the ideas drawing: a little pencil sketch of stars
+// and waves, traced from the owner's own drawing. Left to right it reads:
+// a rising stroke, a scribbled star, a wave, a star below, a star, a wave with
+// a small loop, and the biggest star. Drawn once when it comes into view, in
+// that order; then the stars only twinkle. Wide screens only.
+const STAR_SKETCH = {
+    box: [160, 110, 950, 300],
+    parts: [
+    ['star', 'M153.6 401.1 L156.2 411.3 L165.9 413.0 L157.8 418.6 L159.9 429.6 L151.3 422.3 L142.0 427.1 L146.1 417.2 L138.3 409.9 L148.8 410.5 Z'],
+    ['line', 'M180 385 C 195 345, 215 325, 240 322 S 290 315, 315 278 q 5 -8, 12 -9'],
+    ['star', 'M316.1 174.5 L346.5 231.6 L288.3 203.3 L352.0 192.0 L307.1 238.6 L316.1 174.5'],
+    ['line', 'M400 283 C 405 262, 425 252, 445 262 S 485 282, 530 258 q 9 -4, 15 1'],
+    ['star', 'M450.8 312.2 L463.4 337.5 L489.7 336.5 L472.3 355.7 L481.8 381.7 L456.7 367.9 L434.0 388.4 L439.7 358.8 L419.8 344.5 L443.8 339.5 Z'],
+    ['star', 'M593.5 186.0 L602.9 214.1 L634.4 215.8 L608.6 234.0 L613.6 260.0 L591.4 245.6 L566.1 261.1 L574.2 233.1 L552.5 213.6 L582.6 214.1 Z'],
+    ['line', 'M700 220 C 722 210, 742 228, 765 244 C 784 257, 806 250, 800 240 C 793 229, 779 246, 796 262 C 822 279, 870 268, 902 264 q 8 -2, 11 -8'],
+    ['star', 'M1018.8 115.7 L1029.6 179.3 L1077.9 194.5 L1037.3 223.2 L1039.8 280.5 L996.9 239.6 L936.5 269.2 L966.4 210.1 L934.8 168.7 L986.5 171.1 Z'],
+    ],
+};
+
+// outline of a tapered stroke along the guide path, `width` thick at most
+function taper(guide, width) {
+    const length = guide.getTotalLength();
+    const steps = 48;
+    const left = [];
+    const right = [];
+    for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        const p = guide.getPointAtLength(t * length);
+        const a = guide.getPointAtLength(Math.max(0, t * length - 1));
+        const b = guide.getPointAtLength(Math.min(length, t * length + 1));
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const n = Math.hypot(dx, dy) || 1;
+        // pointed ends, a full belly: sin^0.7 rises fast and tapers at the tips
+        const half = (width / 2) * Math.max(0.04, Math.sin(Math.PI * t) ** 0.7);
+        left.push(`${(p.x - dy / n * half).toFixed(1)} ${(p.y + dx / n * half).toFixed(1)}`);
+        right.push(`${(p.x + dy / n * half).toFixed(1)} ${(p.y - dx / n * half).toFixed(1)}`);
+    }
+    return `M${left.join(' L')} L${right.reverse().join(' L')} Z`;
+}
+
+function initIdeaSparks() {
+    const section = document.querySelector('.story-idea');
+    const frame = section?.querySelector('.idea-art');
+    const copy = section?.querySelector('.idea-copy');
+    if (!section || !frame || !copy) return;
+
+    const [bx, by, bw, bh] = STAR_SKETCH.box;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', `${bx} ${by} ${bw} ${bh}`);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'idea-sketch');
+    // Stars are plain strokes. Lines are drawn like a real pen stroke: a filled
+    // shape that is thin at both ends and fuller in the middle, revealed by a
+    // mask that runs along the line.
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    svg.appendChild(defs);
+    const lines = [];
+    const paths = STAR_SKETCH.parts.map(([kind, d], k) => {
+        if (kind === 'star') {
+            const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('pathLength', '1');
+            path.classList.add('idea-sketch-star');
+            svg.appendChild(path);
+            return path;
+        }
+        const id = `idea-ink-${k}`;
+        const mask = document.createElementNS(SVG_NS, 'mask');
+        mask.setAttribute('id', id);
+        mask.setAttribute('maskUnits', 'userSpaceOnUse');
+        // the default mask region ignores the viewBox origin and would clip the
+        // lower-left line; cover the whole sketch, with room for the pen width
+        mask.setAttribute('x', String(bx - 40));
+        mask.setAttribute('y', String(by - 40));
+        mask.setAttribute('width', String(bw + 80));
+        mask.setAttribute('height', String(bh + 80));
+        const reveal = document.createElementNS(SVG_NS, 'path');
+        reveal.setAttribute('d', d);
+        reveal.setAttribute('pathLength', '1');
+        reveal.setAttribute('class', 'idea-sketch-reveal');
+        mask.appendChild(reveal);
+        defs.appendChild(mask);
+
+        const ink = document.createElementNS(SVG_NS, 'path');
+        ink.setAttribute('class', 'idea-sketch-ink');
+        ink.setAttribute('mask', `url(#${id})`);
+        svg.appendChild(ink);
+        lines.push({ guide: reveal, ink });
+        return reveal;
+    });
+
+
+    // fit the sketch into the space right of the drawing and above the words
+    function layout() {
+        const box = section.getBoundingClientRect();
+        const f = frame.getBoundingClientRect();
+        const text = copy.getBoundingClientRect();
+        const area = { left: f.right + 30, right: box.right - 12, top: f.top - 100, bottom: text.top - 20 };
+        if (text.left < f.right || area.right - area.left < 200 || area.bottom - area.top < 70) {
+            svg.remove();
+            return false;
+        }
+        const width = Math.min(area.right - area.left, (area.bottom - area.top) * bw / bh, 400);
+        const height = width * bh / bw;
+        Object.assign(svg.style, {
+            left: `${area.left - box.left}px`,
+            top: `${area.bottom - height - box.top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+        });
+        const unit = bw / width;                                  // sketch units per screen pixel
+        svg.style.setProperty('--sketch-stroke', String(2.6 * unit));   // stars: ~2.6px on screen
+        if (!svg.isConnected) section.appendChild(svg);
+        lines.forEach(({ guide, ink }) => {
+            ink.setAttribute('d', taper(guide, 3.4 * unit));             // lines: ~3.4px at the widest
+            guide.style.strokeWidth = String(8 * unit);
+        });
+        return true;
+    }
+
+    let shown = false;
+    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const observer = new IntersectionObserver(entries => {
+        if (shown || !entries.some(entry => entry.isIntersecting)) return;
+        if (!layout()) return;
+        shown = true;
+        observer.disconnect();
+        if (!motion) {
+            svg.classList.add('is-twinkling');
+            return;
+        }
+        gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
+        gsap.to(paths, {
+            strokeDashoffset: 0,
+            duration: 0.55,
+            stagger: 0.32,
+            ease: 'power1.inOut',
+            delay: 0.3,
+            onComplete: () => svg.classList.add('is-twinkling'),
+        });
+    }, { threshold: 0.4 });
+    observer.observe(frame);
+
+    let pending;
+    window.addEventListener('resize', () => {
+        if (!shown) return;
+        window.clearTimeout(pending);
+        pending = window.setTimeout(layout, 150);
     });
 }
 
