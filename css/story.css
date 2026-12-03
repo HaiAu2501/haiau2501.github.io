@@ -581,7 +581,8 @@ html {
 
 /* ---------- Interests: a small Gantt timeline ----------
    Each row is a title, its period, and a bar placed on a shared month axis
-   (Aug 2025 = 0). A dashed line marks "now"; ongoing work trails past it. */
+   (Aug 2025 = 0). --lead leaves the same gap before Aug 2025 as after "now",
+   so the first and last stars sit equally far from the track's two ends. */
 
 .interest-timeline {
     position: relative;
@@ -622,28 +623,11 @@ html {
     background: #f3f8fe;
 }
 
-/* ticks for the start of 2026 and for "now", only on the tracks so text stays clear */
-
-.interest-track::before,
-.interest-track::after {
-    content: "";
-    position: absolute;
-    top: -.4rem;
-    bottom: -.4rem;
-    width: 0;
-    border-left: 2px dashed #8fb3d4;
-    z-index: 1;
-}
-
-.interest-track::before { left: calc(var(--year) / var(--span) * 100%); }
-
-.interest-track::after { left: calc(var(--now) / var(--span) * 100%); border-left: 2px solid var(--story-blue); }
-
 .interest-bar {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(var(--from) / var(--span) * 100%);
+    left: calc((var(--lead) + var(--from)) / var(--span) * 100%);
     width: calc((var(--to) - var(--from)) / var(--span) * 100%);
     min-width: .7rem;
     border-radius: 999px;
@@ -656,55 +640,94 @@ html {
 
 .interest.is-done .interest-period { color: var(--color-text-muted); }
 
-/* ongoing work: the bar runs to "now", then a dotted tail and a pulsing dot */
+/* ongoing work: the bar runs to "now", then a dotted tail */
 
 .interest.is-ongoing .interest-bar::after {
     content: "";
     position: absolute;
     top: 50%;
     left: 100%;
-    width: calc((var(--span) - var(--to)) / (var(--to) - var(--from)) * 100% - .5rem);
+    width: calc((var(--span) - var(--lead) - var(--to)) / (var(--to) - var(--from)) * 100% - .5rem);
     border-top: 3px dotted var(--story-blue);
     transform: translateY(-50%);
 }
 
-.interest.is-ongoing .interest-bar::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: -.15rem;
-    width: .55rem;
-    height: .55rem;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 0 rgba(24, 143, 251, .45);
-    transform: translateY(-50%);
-    animation: interest-pulse 2s ease-out infinite;
-}
-
-@keyframes interest-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(24, 143, 251, .45); }
-    70%, 100% { box-shadow: 0 0 0 .55rem rgba(24, 143, 251, 0); }
-}
-
 .interest-axis {
     position: relative;
-    height: 1.4rem;
-    margin-top: .35rem;
+    height: 1.2rem;
+    margin-top: .55rem;
     color: var(--color-text-light);
     font-size: .8rem;
     font-weight: 600;
 }
 
-.interest-axis span {
+.interest-mark {
     position: absolute;
-    left: calc(var(--at) / var(--span) * 100%);
-    white-space: nowrap;
+    top: 0;
+    bottom: 0;
+    left: calc((var(--lead) + var(--at)) / var(--span) * 100%);
+    width: 0;
 }
 
-.interest-axis span:not(:first-child) { transform: translateX(-50%); }
+.interest-star {
+    --size: 1.25rem;
+    position: absolute;
+    /* centre on the last track: up past the axis gap, the row's bottom
+       padding and half the track (.55 + 1 + .35rem) */
+    top: calc(-1.9rem - var(--size) / 2);
+    left: 0;
+    z-index: 1;
+    width: var(--size);
+    height: var(--size);
+    overflow: visible;
+    transform: translateX(-50%);
+}
 
-.interest-axis .is-now { color: var(--story-blue); }
+.interest-star path {
+    fill: var(--crayon-blue);
+    stroke: var(--crayon-blue);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.interest-mark-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: translateX(-50%); /* centred under its star */
+}
+
+/* on phones the first date would poke past the column; it starts under its star instead */
+@media (max-width: 700px) {
+    .interest-mark:first-child .interest-mark-label { transform: translateX(calc(-1 * var(--size, 1.25rem) / 2)); }
+}
+
+.interest-mark.is-now { color: #c97a00; }
+
+/* every topic still going gets a yellow star on its track at "now" */
+.interest.is-ongoing .interest-track::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc((var(--lead) + var(--now)) / var(--span) * 100%);
+    z-index: 1;
+    width: 1.7rem;
+    height: 1.7rem;
+    background: var(--crayon-yellow);
+    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.8L14.82 8.92L22.46 9.4L16.57 14.28L18.47 21.7L12 17.6L5.53 21.7L7.43 14.28L1.54 9.4L9.18 8.92Z' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.8L14.82 8.92L22.46 9.4L16.57 14.28L18.47 21.7L12 17.6L5.53 21.7L7.43 14.28L1.54 9.4L9.18 8.92Z' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+    transform: translate(-50%, -50%);
+    animation: interest-twinkle 2.6s ease-in-out infinite;
+}
+
+.interest.is-ongoing:nth-child(odd) .interest-track::after { animation-delay: -1.3s; }
+
+@keyframes interest-twinkle {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    50% { transform: translate(-50%, -50%) scale(1.15) rotate(10deg); }
+}
 
 @media (hover: hover) and (pointer: fine) {
     .interest-title { transition: color .2s ease; }
@@ -976,7 +999,7 @@ button.story-link { -webkit-appearance: none; appearance: none; }
     .story-scroll-cue::before,
     .doodle-twinkle,
     .doodle-spin,
-    .interest.is-ongoing .interest-bar::before { animation: none; }
+    .interest.is-ongoing .interest-track::after { animation: none; }
 
     .story-site .scroll-highlight { transition: none; }
 }
