@@ -467,19 +467,90 @@ html {
 
 .story-site #about .about-research p:last-child { margin-bottom: 0; }
 
-/* The label sits just above the box as a small heading. */
+/* ---------- More about me: a small accordion ----------
+   Panels open with a grid-rows transition (0fr -> 1fr), which animates to the
+   content's real height without measuring it, so opening and closing stay smooth. */
 
-.story-site #about .about-research-label {
-    position: static;
-    margin: 1.75rem 0 .6rem;
-    padding: 0 0 0 clamp(1.1rem, 3.5vw, 1.9rem); /* same inset as the text inside the box */
+.more-about { margin-top: 1.5rem; border-top: 1px dashed var(--story-rule); }
+
+.more-item { border-bottom: 1px dashed var(--story-rule); }
+
+.story-site #about .more-item-head { margin: 0; font: inherit; }
+
+/* name | one-line hint | arrow: the hints share one column, so the row reads
+   across instead of leaving a gap between the name and the arrow */
+.more-toggle {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 1rem;
+    width: 100%;
+    margin: 0;
+    padding: .85rem 0;
+    border: 0;
     background: none;
-    color: var(--story-ink);
-    font-size: .8rem;
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    transform: none;
+    color: var(--story-dark);
+    font: 600 1.08rem/1.35 var(--story-display);
+    letter-spacing: -.01em;
+    text-align: left;
+    cursor: pointer;
+}
+
+.more-hint {
+    color: var(--color-text-muted);
+    font: 400 .92rem/1.5 var(--font-main);
+    letter-spacing: 0;
+}
+
+.more-chevron {
+    align-self: center;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: var(--story-ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .45s var(--ease-out);
+}
+
+.more-toggle[aria-expanded="true"] .more-chevron { transform: rotate(180deg); }
+
+.more-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .5s var(--ease-out), opacity .4s ease;
+}
+
+.more-panel-inner { min-height: 0; overflow: hidden; }
+
+.more-panel-inner > .about-research { margin-bottom: 1.1rem; }
+
+/* folded only when scripts run, so the panels can be unfolded */
+.js .more-panel:not(.is-open) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows .5s var(--ease-out), opacity .3s ease, visibility 0s .5s;
+}
+
+@media (max-width: 700px) {
+    /* the hint drops under the name; the arrow stays on the right */
+    .more-toggle { grid-template-columns: minmax(0, 1fr) auto; row-gap: .1rem; }
+    .more-hint { grid-row: 2; grid-column: 1; }
+    .more-chevron { grid-row: 1 / span 2; grid-column: 2; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .more-toggle { transition: color .2s ease; }
+
+    .more-toggle:hover { color: var(--story-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .more-panel,
+    .js .more-panel:not(.is-open),
+    .more-chevron { transition: none; }
 }
 
 /* Prospects: soft crayon highlighter */

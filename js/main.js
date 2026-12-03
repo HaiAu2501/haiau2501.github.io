@@ -12,6 +12,7 @@ import { initCrayon } from './crayon.js';
 document.addEventListener('DOMContentLoaded', () => {
     initScrollChapters();
     initMobileMenu();
+    initMoreAbout();
     initGreeting();
     initNewsToggle();
     initPublicationAccordion();
@@ -288,19 +289,46 @@ function initPhotoLightbox() {
 }
 
 /**
- * "Visitor map" button: shows the map under the closing block and loads the
- * third-party script only the first time it is opened.
+ * "Visitor map" button: shows the map under the closing block. The map's
+ * script also counts the visit, so it loads for everyone once the page has
+ * finished loading (off the critical path), not only when the map is opened.
  */
 function initVisitorToggle() {
     const button = document.querySelector('.visitor-toggle');
     const panel = document.getElementById(button?.getAttribute('aria-controls') || '');
     if (!button || !panel) return;
 
+    const loadMap = () => {
+        if (!document.querySelector('#mapmyvisitors')) initVisitorMap();
+    };
+    if (document.readyState === 'complete') loadMap();
+    else window.addEventListener('load', loadMap, { once: true });
+
     button.addEventListener('click', () => {
         const open = panel.hidden;
         panel.hidden = !open;
         button.setAttribute('aria-expanded', String(open));
-        if (open && !document.querySelector('#mapmyvisitors')) initVisitorMap();
+        if (open) loadMap();
+    });
+}
+
+/**
+ * "More about me": each row's arrow folds its panel open or shut.
+ * Without JS every panel simply stays open.
+ */
+function initMoreAbout() {
+    const group = document.querySelector('.more-about');
+    if (!group) return;
+
+    group.querySelectorAll('.more-toggle').forEach(toggle => {
+        const panel = document.getElementById(toggle.getAttribute('aria-controls') || '');
+        if (!panel) return;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', () => {
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            panel.classList.toggle('is-open', open);
+        });
     });
 }
 

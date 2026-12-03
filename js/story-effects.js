@@ -106,7 +106,7 @@ function initChapterReveals() {
     });
 
     const blocks = gsap.utils.toArray([
-        '#about > p', '#about .about-research-label', '#about .about-research', '#prospects > p',
+        '#about > p', '#about .more-about', '#prospects > p',
         '#news .news-item:not(.is-collapsed)', '#setbacks .news-item',
         '.idea-line', '.idea-quote', '.publication-metrics .metric-card', '.publications-list > *',
         '.interest',
