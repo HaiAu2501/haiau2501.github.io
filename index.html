@@ -1,136 +1,77 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Academic Profile - Nguyen Viet Tuan Kiet">
-    <meta name="color-scheme" content="dark light">
-    <title>Nguyen Viet Tuan Kiet | Academic Profile</title>
-    <script>
-        (function() {
-            try {
-                var theme = localStorage.getItem('theme');
-                if (theme === 'light') {
-                    document.documentElement.dataset.theme = 'light';
-                }
-            } catch (error) {}
-        })();
-    </script>
+    <meta name="description" content="Research, publications, and lecture notes by Nguyen Viet Tuan Kiet.">
+    <meta name="theme-color" content="#ffffff">
+    <title>Nguyen Viet Tuan Kiet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght,SOFT@9..144,400,70;9..144,600,70&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/story.css">
 </head>
-<body>
-    <div class="motion-progress" aria-hidden="true"><span></span></div>
-
-    <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="#about" class="nav-logo">Nguyen Viet Tuan Kiet</a>
-            <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
-                <span class="hamburger"></span>
-            </button>
-            <div class="nav-links" id="primary-navigation">
-                <a href="#about" class="nav-link">About</a>
-                <a href="#news" class="nav-link">News</a>
-                <a href="#education" class="nav-link">Education</a>
-                <a href="#publications" class="nav-link">Publications</a>
-                <a href="#experience" class="nav-link">Experience</a>
-                <a href="#awards" class="nav-link">Awards</a>
+<body class="story-site">
+    <svg class="crayon-defs" aria-hidden="true" focusable="false" width="0" height="0">
+        <filter id="crayon" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="4" result="wobble-noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="wobble-noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="wobble"/>
+            <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="11" result="grain"/>
+            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.55" result="grain-alpha"/>
+            <feComposite in="wobble" in2="grain-alpha" operator="in"/>
+        </filter>
+        <filter id="crayon-soft" x="-5%" y="-40%" width="110%" height="180%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" result="wobble-noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="wobble-noise" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+    <a class="story-skip" href="#about">Skip to profile</a>
+    <div class="story-progress" aria-hidden="true"><span></span></div>
+    <header class="story-header">
+        <nav class="story-nav" aria-label="Main navigation">
+            <a class="story-wordmark" href="#hello">My little corner</a>
+            <div class="story-nav-links">
+                <a href="#about">About</a>
+                <a href="#news">News</a>
+                <a href="#education">Education</a>
+                <a href="#publications">Publications</a>
+                <a href="#experience">Experience</a>
+                <a href="#awards">Awards</a>
             </div>
-            <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
-                <span class="theme-toggle-track" aria-hidden="true">
-                    <span class="theme-toggle-thumb">
-                        <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
-                        <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                    </span>
-                </span>
-            </button>
-        </div>
-    </nav>
-
-    <div class="container">
-        <!-- Left Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-visual">
-                <div class="profile-orbit">
-                    <div class="profile-image">
-                        <img src="assets/images/avatar.jpg" alt="Profile Photo" width="960" height="938" decoding="async" fetchpriority="high" onerror="this.src='https://via.placeholder.com/200x200?text=Photo'">
-                    </div>
-                    <div class="profile-float-card profile-focus-card" aria-label="Exploring now: World Modeling">
-                        <span>Exploring now</span>
-                        <strong>World Modeling</strong>
-                    </div>
-                    <div class="profile-float-card profile-availability-card" aria-label="Online and open to Ph.D. and research assistant opportunities">
-                        <span class="profile-availability-status"><i class="online-dot" aria-hidden="true"></i>Online</span>
-                        <strong>Open to Ph.D. &amp; RA</strong>
-                    </div>
-                    <div class="profile-float-card profile-role-card" aria-label="Current role: Research Group Leader">
-                        <span><small>Current role</small><strong>Research Group Leader</strong></span>
-                    </div>
-                </div>
-                <h1 class="name"><span class="name-first">Nguyen Viet</span> <span class="name-last">Tuan Kiet</span></h1>
-                <p class="nickname">Kiet / Tuan Kiet</p>
+        </nav>
+    </header>
+    <main id="story-pages">
+        <section id="hello" class="story-hello" aria-labelledby="hello-title">
+            <div class="hello-copy">
+                <p class="story-greeting">A little hello from my corner of the web.</p>
+                <h2 id="hello-title">Hello,<br>come on in<span>.</span></h2>
+                <p class="hello-description">This is where I keep my research, notes, and the questions I’m still figuring out.</p>
+                <a class="story-scroll-cue" href="#about">Scroll to explore</a>
             </div>
-            <div class="sidebar-meta">
-                <p class="affiliation">Hanoi University of Science and Technology<br>Talented Program - Computer Science</p>
-                
-                <div class="contact-info">
-                    <a href="mailto:kiet.nvt220032@sis.hust.edu" class="contact-item">
-                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                        <span>kiet.nvt220032@sis.hust.edu</span>
-                    </a>
-                    <a href="mailto:tuankiet.nv2501@gmail.com" class="contact-item">
-                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
-                        <span>tuankiet.nv2501@gmail.com</span>
-                    </a>
-                    <a href="https://github.com/HaiAu2501" target="_blank" class="contact-item">
-                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                        <span>GitHub: HaiAu2501</span>
-                    </a>
-                    <a href="https://scholar.google.com/citations?user=opdHOGgAAAAJ" target="_blank" class="contact-item">
-                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>
-                        <span>Google Scholar</span>
-                    </a>
-                </div>
-
-                <div class="cv-download">
-                    <a href="/cv.pdf" class="btn-cv" target="_blank" rel="noopener noreferrer">
-                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Download CV</span>
-                    </a>
-                </div>
+            <div class="hello-art">
+                <button class="hello-mascot" type="button" aria-label="Make the little boy smile" aria-pressed="false">
+                    <img class="mascot-neutral" src="/assets/story/boy.webp" width="1254" height="1254" alt="" fetchpriority="high">
+                    <img class="mascot-smile" src="/assets/story/boy-smile.webp" width="1254" height="1254" alt="" loading="eager">
+                </button>
+                <figure class="hello-photo">
+                    <img src="/assets/images/avatar.jpg" width="960" height="938" alt="Portrait of Nguyen Viet Tuan Kiet">
+                    <figcaption>That’s me.</figcaption>
+                </figure>
             </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="content">
-            <section class="type-hero" aria-label="Research approach">
-                <div class="type-hero-meta">
-                    <span>Research in motion</span>
-                    <span>Hanoi · Vietnam</span>
-                </div>
-                <div class="type-card-stack">
-                    <div class="type-card type-card-red">
-                        <span>BEYOND THE OBVIOUS</span>
-                        <strong>SEARCH.</strong>
-                    </div>
-                    <div class="type-card type-card-champagne">
-                        <span>WITHOUT END</span>
-                        <strong>LEARN.</strong>
-                    </div>
-                    <div class="type-card type-card-white">
-                        <span>THINK DEEPLY</span>
-                        <strong>SOLVE.</strong>
-                    </div>
-                </div>
-                <p class="type-hero-caption">World Modeling · Combinatorial Optimization · Machine Learning</p>
-            </section>
-
-            <!-- About Section -->
+        </section>
+        <div class="story-chapters">
             <section id="about" class="section">
-                <h2 class="section-title">About</h2>
+                <header class="chapter-intro">
+                    <p class="chapter-label">A little about me</p>
+                    <h1>Nguyen Viet<br>Tuan Kiet<span>.</span></h1>
+                    <div class="chapter-links" aria-label="Profile links">
+                        <a href="mailto:tuankiet.nv2501@gmail.com">Email</a>
+                        <a href="https://github.com/HaiAu2501">GitHub</a>
+                        <a href="https://scholar.google.com/citations?user=opdHOGgAAAAJ">Google Scholar</a>
+                        <a href="/cv.pdf">CV</a>
+                    </div>
+                </header>
                 <p>
                     I am a recent Computer Science graduate of the School of Information and Communication Technology
                     (SOICT) at Hanoi University of Science and Technology (HUST),
@@ -143,8 +84,8 @@
                     In September 2026, I earned my Bachelor of Science with an
                     <strong class="about-accent-gold">Excellent degree</strong>, the highest classification.
                 </p>
+                <h3 id="about-research-title" class="about-research-label">Research style</h3>
                 <div class="about-research" role="group" aria-labelledby="about-research-title">
-                    <h3 id="about-research-title" class="about-research-label">Research style</h3>
                     <p>
                         I conduct research at the Modeling, Simulation and Optimization Laboratory (MSOLab) under the
                         supervision of Professor
@@ -171,40 +112,25 @@
                 </div>
             </section>
 
-            <!-- Prospects Section -->
             <section id="prospects" class="section">
                 <h2 class="section-title">Prospects</h2>
                 <p>
-                    I am preparing for Ph.D. applications in the United States while strengthening my publication record and academic profile. 
+                    I am preparing for Ph.D. applications in the United States while strengthening my publication record and academic profile.
                     My dream programs include <span class="scroll-highlight scroll-highlight-red">MIT, Stanford, Princeton, Harvard, UC Berkeley, and CMU</span>, though I still view them as aspirational goals.
                 </p>
                 <p>
-                    I am also seeking Ph.D. scholarship opportunities at NUS, NTU, MBZUAI, Tsinghua University, 
+                    I am also seeking Ph.D. scholarship opportunities at NUS, NTU, MBZUAI, Tsinghua University,
                     and Peking University, though these are not the only paths I am considering. In addition, <span class="scroll-highlight scroll-highlight-champagne">I am open to visiting student
                     and research assistant opportunities</span> in labs aligned with my research interests. If there may be another suitable opportunity,
-                    I would be grateful for the chance to discuss it via 
+                    I would be grateful for the chance to discuss it via
                     <a href="mailto:tuankiet.nv2501@gmail.com">tuankiet.nv2501@gmail.com</a>.
                 </p>
             </section>
 
-            <div class="statement-stack" aria-label="Research philosophy">
-                <div class="statement-ribbon statement-ribbon-red" aria-hidden="true">
-                    <div class="statement-ribbon-track">
-                        <span>IDEAS SHOULD MOVE.</span><span>IDEAS SHOULD MOVE.</span><span>IDEAS SHOULD MOVE.</span><span>IDEAS SHOULD MOVE.</span>
-                    </div>
-                </div>
-                <div class="statement-ribbon statement-ribbon-champagne" aria-hidden="true">
-                    <div class="statement-ribbon-track">
-                        <span>SO SHOULD RESEARCH.</span><span>SO SHOULD RESEARCH.</span><span>SO SHOULD RESEARCH.</span><span>SO SHOULD RESEARCH.</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- News Section -->
             <section id="news" class="section">
                 <h2 class="section-title">News</h2>
                 <ul class="news-list event-stream" aria-label="Recent research milestones">
-                    <!-- Add new news items at the top -->
+
                     <li class="news-item" data-event="research">
                         <span class="news-date">Dec 2026</span>
                         <span class="news-content">Targeting one of IJCAI, KDD, UAI, ACL, COLT, or ICML (<a class="news-content-gold" href="mailto:tuankiet.nv2501@gmail.com">open to collaboration</a>)!!</span>
@@ -278,7 +204,6 @@
                 </ul>
             </section>
 
-            <!-- Setbacks Section -->
             <section id="setbacks" class="section">
                 <h2 class="section-title">Setbacks</h2>
                 <ul class="news-list event-stream setbacks-stream" aria-label="Research setbacks">
@@ -297,55 +222,34 @@
                 </ul>
             </section>
 
-            <!-- Education Section -->
             <section id="education" class="section">
                 <h2 class="section-title">Education</h2>
-                <article class="edu-thesis">
-                    <p class="edu-thesis-label">
-                        <span class="edu-thesis-kind">Undergraduate Thesis</span>
-                        <span class="edu-thesis-score">9.8/10</span>
-                    </p>
-                    <h3 class="edu-thesis-title">Automated Design of Algorithmic Components via Turn-Based Dual-Agent Tree Search</h3>
-                    <dl class="edu-thesis-meta">
-                        <dt>Advisor</dt>
-                        <dd>Prof. Huynh Thi Thanh Binh</dd>
-                        <dt>Awarded</dt>
-                        <dd class="edu-thesis-honor">Best Presentation (top 5%)</dd>
-                        <dt>Ranking</dt>
-                        <dd>Highest score in the Optimization track</dd>
-                    </dl>
-                </article>
-                <div class="edu-timeline">
-                    <div class="edu-timeline-item">
-                        <div class="edu-timeline-left">
-                            <span class="edu-period">2022 - 2026</span>
-                        </div>
-                        <span class="edu-dot"></span>
-                        <div class="edu-card">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-period">2022 – 2026</div>
+                        <div class="timeline-content">
                             <h3>Bachelor of Science</h3>
-                            <p class="edu-program"><strong>Major:</strong> Talented Program - Computer Science (<strong>GPA:</strong> 3.9/4.0)</p>
-                            <p class="institution">School of Information and Communication Technology (SOICT)<br>Hanoi University of Science and Technology (HUST)</p>
+                            <p class="institution">Hanoi University of Science and Technology (HUST), SOICT</p>
+                            <p class="details">Talented Program in Computer Science · GPA 3.9/4.0</p>
+                            <p class="details">Thesis: <em>Automated Design of Algorithmic Components via Turn-Based Dual-Agent Tree Search</em> (9.8/10), advised by Prof. Huynh Thi Thanh Binh. Best Presentation (top 5%), highest score in the Optimization track.</p>
                         </div>
                     </div>
-                    <div class="edu-timeline-item">
-                        <div class="edu-timeline-left">
-                            <span class="edu-period">2019 - 2022</span>
-                        </div>
-                        <span class="edu-dot"></span>
-                        <div class="edu-card">
+                    <div class="timeline-item">
+                        <div class="timeline-period">2019 – 2022</div>
+                        <div class="timeline-content">
                             <h3>High School Diploma</h3>
-                            <p class="edu-program"><strong>Specialty:</strong> Mathematics</p>
                             <p class="institution">Bac Giang High School for the Gifted</p>
+                            <p class="details">Specialty: Mathematics</p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Publications Section -->
             <section id="publications" class="section">
-                <h2 class="section-title">Publications</h2>
-                <div class="publication-view-stage" id="publication-view-stage">
-                    <div class="publication-view-panel publication-list-panel" data-publication-view="list">
+                <div class="chapter-heading">
+                    <h2 class="section-title">Publications</h2>
+                    <img class="chapter-sketch" src="/assets/story/boy-sketching-ideas-960.jpg" width="960" height="640" loading="lazy" alt="Blue pencil sketch of a boy drawing ideas: a light bulb, a rising chart and an arrow.">
+                </div>
                 <div class="publication-metrics" aria-label="Publication metrics">
                     <div class="metric-card metric-card-red"><strong>03</strong><span>A* first author</span></div>
                     <div class="metric-card metric-card-champagne"><strong>12/12</strong><span>First author</span></div>
@@ -373,7 +277,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="publications-list">
                     <!-- Publication Item Template -->
                     <div class="pub-year-heading">2026</div>
@@ -398,7 +302,7 @@
                         <div class="pub-content">
                             <button class="pub-toggle" type="button" aria-expanded="false">
                                 <span class="pub-toggle-main">
-                                    <h3 class="pub-title pub-line-clip">SCOPE: Synthetic Conditional Objectives for<br>Policy Evolution in Black-Box Combinatorial Optimization</h3>
+                                    <h3 class="pub-title pub-line-clip">SCOPE: Synthetic Conditional Objectives for Policy Evolution in Black-Box Combinatorial Optimization</h3>
                                     <div class="pub-authors pub-line-clip">
                                         <span class="pub-author-list"><span class="author-name"><strong>Nguyen Viet Tuan Kiet</strong><span class="equal-star">★</span></span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Nguyen Huu Duc<span class="equal-star">★</span></span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Le Cong Bang<span class="equal-star">★</span></span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Tran Cong Dao</span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Huynh Thi Thanh Binh</span></span>
                                     </div>
@@ -512,7 +416,7 @@
                         <div class="pub-content">
                             <button class="pub-toggle" type="button" aria-expanded="false">
                                 <span class="pub-toggle-main">
-                                    <h3 class="pub-title">RELIC: Revealed Principles for Learning<br>Interpretable Composable Skills in Multi&#8209;Agent Planning</h3>
+                                    <h3 class="pub-title">RELIC: Revealed Principles for Learning Interpretable Composable Skills in Multi&#8209;Agent Planning</h3>
                                     <div class="pub-authors">
                                         <span class="pub-author-list"><span class="author-name"><strong>Nguyen Viet Tuan Kiet</strong><span class="equal-star">★</span></span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Bui Dinh Pham<span class="equal-star">★</span></span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Duong Quoc Chinh<span class="equal-star">★</span></span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Dao Van Tung</span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Tran Cong Dao</span> <span class="author-separator" aria-hidden="true">·</span> <span class="author-name">Huynh Thi Thanh Binh</span></span>
                                     </div>
@@ -669,190 +573,91 @@
                         </div>
                     </div>
 
+                    <figure class="pub-gallery" aria-labelledby="motif-gallery-caption">
+                        <div class="pub-gallery-grid">
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-1.jpg"><img src="/assets/gallery/web/motif-1-thumb.jpg" width="640" height="480" loading="lazy" alt="Presenting MOTIF as an oral talk at AAAI 2026"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-3.jpg"><img src="/assets/gallery/web/motif-3-thumb.jpg" width="640" height="532" loading="lazy" alt="In front of the AAAI sign in Singapore"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-2.jpg"><img src="/assets/gallery/web/motif-2-thumb.jpg" width="480" height="640" loading="lazy" alt="The MOTIF poster at AAAI 2026"></button>
+                            <button class="pub-gallery-item" type="button" data-full="/gallery/motif-4.jpg"><img src="/assets/gallery/web/motif-4-thumb.jpg" width="480" height="640" loading="lazy" alt="Beside the MOTIF poster at AAAI 2026"></button>
+                        </div>
+                        <figcaption id="motif-gallery-caption">MOTIF at AAAI 2026 in Singapore: the oral talk and the poster session.</figcaption>
+                    </figure>
+
                     <!-- Add more publications here -->
                 </div>
-                    </div>
+            </section>
 
-                    <div class="publication-view-panel publication-lineage-panel" data-publication-view="lineage" hidden aria-hidden="true">
-                        <div class="publication-lineage-viewport">
-                            <div class="publication-lineage-map" id="publication-lineage-map">
-                                <canvas id="publication-lineage-connections" aria-hidden="true"></canvas>
-
-                                <div class="publication-lineage-date" style="grid-row: 1">AUG<span>2025</span></div>
-                                <div class="publication-lineage-date" style="grid-row: 2">MAR<span>2026</span></div>
-                                <div class="publication-lineage-date" style="grid-row: 3">APR<span>2026</span></div>
-                                <div class="publication-lineage-date" style="grid-row: 4">MAY<span>2026</span></div>
-                                <div class="publication-lineage-date" style="grid-row: 5">JUN<span>2026</span></div>
-                                <div class="publication-lineage-date" style="grid-row: 6">JUL<span>2026</span></div>
-
-                                <button class="publication-lineage-node lineage-node-motif" type="button" data-lineage-id="motif">
-                                    <span class="publication-lineage-star" aria-label="Highlighted publication">★</span>
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">Multi-Strategy Optimization</span><span class="publication-lineage-node-date">08/2025</span></span>
-                                    <span class="publication-lineage-title">MOTIF: Multi-strategy Optimization via Turn-based Interaction Framework</span>
-                                    <span class="publication-lineage-relation">This is the root publication that introduces the turn-based interaction framework for combining multiple optimization strategies.</span>
-                                </button>
-
-                                <button class="publication-lineage-node lineage-node-pscr" type="button" data-lineage-id="pscr">
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">Representation Learning</span><span class="publication-lineage-node-date">03/2026</span></span>
-                                    <span class="publication-lineage-title">Predictive Spectral Calibration for Source-Free Test-Time Regression</span>
-                                    <span class="publication-lineage-relation">This is an independent research direction and does not derive from another publication in this lineage.</span>
-                                </button>
-
-                                <button class="publication-lineage-node lineage-node-maple" type="button" data-lineage-id="maple" data-lineage-parent="motif">
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">Informed Machine Learning</span><span class="publication-lineage-node-date">03/2026</span></span>
-                                    <span class="publication-lineage-title">MAPLE: Multi-Agent Prior Learning for Constructing Tree Ensembles</span>
-                                    <span class="publication-lineage-relation">Building on MOTIF, this work uses LLMs to generate priors over tabular features before constructing tree ensembles.</span>
-                                </button>
-
-                                <button class="publication-lineage-node lineage-node-relic" type="button" data-lineage-id="relic" data-lineage-parent="motif">
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">Multi-Strategy Optimization</span><span class="publication-lineage-node-date">04/2026</span></span>
-                                    <span class="publication-lineage-title">RELIC: Revealed Principles for Learning Interpretable Composable Skills in Multi-Agent Planning</span>
-                                    <span class="publication-lineage-relation">Extending MOTIF into decentralized multi-agent planning, each agent privately searches for skills while continuing to collaborate.</span>
-                                </button>
-
-                                <button class="publication-lineage-node lineage-node-b2b" type="button" data-lineage-id="b2b" data-lineage-parent="motif">
-                                    <span class="publication-lineage-star" aria-label="Highlighted publication">★</span>
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">Generalization in Heuristic Design</span><span class="publication-lineage-node-date">05/2026</span></span>
-                                    <span class="publication-lineage-title">Back to the Beginning of Heuristic Design: Bridging Code and Knowledge with LLMs</span>
-                                    <span class="publication-lineage-relation">Building on MOTIF, this work moves from code-first search to knowledge-before-code abstraction to improve heuristic generalization.</span>
-                                </button>
-
-                                <button class="publication-lineage-node lineage-node-sleep" type="button" data-lineage-id="sleep" data-lineage-parent="b2b">
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">Generalization in Heuristic Design</span><span class="publication-lineage-node-date">06/2026</span></span>
-                                    <span class="publication-lineage-title">SLEEP: Simulated Future Learning Environments for Automated Evolution of Heuristic Portfolios</span>
-                                    <span class="publication-lineage-relation">Extending Back to the Beginning, this work evolves training environments and data to address non-stationary combinatorial optimization.</span>
-                                </button>
-
-                                <button class="publication-lineage-node lineage-node-world" type="button" data-lineage-id="world" data-lineage-parent="b2b">
-                                    <span class="publication-lineage-node-header"><span class="publication-lineage-topic">World Modeling</span><span class="publication-lineage-node-date">07/2026</span></span>
-                                    <span class="publication-lineage-title">Automated Neurosymbolic World Modeling via Law Evolution and Neural Correction</span>
-                                    <span class="publication-lineage-relation">Extending Back to the Beginning, this work applies LLM-generated code to build neuro-symbolic world models for continuous-control robotics.</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+            <section id="interests" class="section">
+                <h2 class="section-title">Interests</h2>
+                <ol class="interest-timeline" style="--span: 18.5; --now: 17; --year: 5">
+                    <li class="interest is-done" style="--from: 0; --to: 13">
+                        <h3 class="interest-title">Large Language Models for Automated Algorithm Design</h3>
+                        <p class="interest-period">Aug 2025 – Aug 2026</p>
+                        <span class="interest-track" aria-hidden="true"><span class="interest-bar"></span></span>
+                    </li>
+                    <li class="interest is-done" style="--from: 7; --to: 10">
+                        <h3 class="interest-title">Large Language Models × Informed Machine Learning</h3>
+                        <p class="interest-period">Mar 2026 – May 2026</p>
+                        <span class="interest-track" aria-hidden="true"><span class="interest-bar"></span></span>
+                    </li>
+                    <li class="interest is-active" style="--from: 9; --to: 17">
+                        <h3 class="interest-title">Large Language Models × Robotics</h3>
+                        <p class="interest-period">May 2026 – Dec 2026</p>
+                        <span class="interest-track" aria-hidden="true"><span class="interest-bar"></span></span>
+                    </li>
+                    <li class="interest is-active" style="--from: 12; --to: 17">
+                        <h3 class="interest-title">Reinforcement Learning &amp; Robot Learning</h3>
+                        <p class="interest-period">Aug 2026 – Dec 2026</p>
+                        <span class="interest-track" aria-hidden="true"><span class="interest-bar"></span></span>
+                    </li>
+                    <li class="interest is-ongoing" style="--from: 16; --to: 17">
+                        <h3 class="interest-title">Recursive Self-Improvement &amp; Agentic AI</h3>
+                        <p class="interest-period">Dec 2026 – Now</p>
+                        <span class="interest-track" aria-hidden="true"><span class="interest-bar"></span></span>
+                    </li>
+                </ol>
+                <div class="interest-axis" style="--span: 18.5; --now: 17; --year: 5" aria-hidden="true">
+                    <span style="--at: 0">Aug 2025</span>
+                    <span style="--at: 5">Jan 2026</span>
+                    <span class="is-now" style="--at: 17">Now</span>
                 </div>
             </section>
 
-            <!-- Ongoing Section -->
-            <section id="ongoing" class="section">
-                <h2 class="section-title">Ongoing</h2>
-                <!-- <p class="ongoing-note">
-                    <span class="ongoing-badge">● 5 Active</span>
-                </p> -->
-                
-                <div class="ongoing-list">
-                    <div class="ongoing-item" data-visual="heuristic">
-                        <div class="ongoing-number">01</div>
-                        <div class="ongoing-content">
-                            <h3 class="ongoing-title">Automatic Heuristic Design</h3>
-                            <div class="ongoing-keywords">
-                                <span class="ongoing-tag tag-conceptual">Conceptual</span>
-                                <span class="ongoing-kw kw-co">Combinatorial Optimization</span>
-                                <span class="ongoing-kw kw-llm">Large Language Models</span>
-                            </div>
-                        </div>
-                        <div class="ongoing-date">Aug 2025</div>
-                        <ul class="ongoing-notes">
-                            <li>Letting competing LLM agents co-design the interdependent components of a solver, moving from code-first search to knowledge-first abstraction.</li>
-                            <li>Extending automatic design to black-box objectives and shifting instance distributions through synthetic objectives and simulated training environments.</li>
-                        </ul>
-                    </div>
-
-                    <div class="ongoing-item" data-visual="informed">
-                        <div class="ongoing-number">02</div>
-                        <div class="ongoing-content">
-                            <h3 class="ongoing-title">Informed Machine Learning</h3>
-                            <div class="ongoing-keywords">
-                                <span class="ongoing-tag tag-theoretical">Theoretical</span>
-                                <span class="ongoing-kw kw-tl">Tabular Learning</span>
-                                <span class="ongoing-kw kw-llm">Large Language Models</span>
-                            </div>
-                        </div>
-                        <div class="ongoing-date">Sep 2025</div>
-                    </div>
-
-                    <div class="ongoing-item" data-visual="world">
-                        <div class="ongoing-number">03</div>
-                        <div class="ongoing-content">
-                            <h3 class="ongoing-title">Robot World Models</h3>
-                            <div class="ongoing-keywords">
-                                <span class="ongoing-tag tag-empirical">Empirical</span>
-                                <span class="ongoing-kw kw-robot">Robotics</span>
-                                <span class="ongoing-kw kw-cv">Computer Vision</span>
-                            </div>
-                        </div>
-                        <div class="ongoing-date">Oct 2025</div>
-                        <ul class="ongoing-notes">
-                            <li>Building neuro-symbolic world models: LLM-evolved physical laws paired with a neural correction for continuous control.</li>
-                            <li>Detecting hidden dynamics changes, recovering the policy, and certifying task readiness before a robot is redeployed.</li>
-                        </ul>
-                    </div>
-
-                    <div class="ongoing-item" data-visual="residual">
-                        <div class="ongoing-number">04</div>
-                        <div class="ongoing-content">
-                            <h3 class="ongoing-title">Advanced Residual Learning</h3>
-                            <div class="ongoing-keywords">
-                                <span class="ongoing-tag tag-conceptual">Conceptual</span>
-                                <span class="ongoing-kw kw-cv">Computer Vision</span>
-                                <span class="ongoing-kw kw-node">Neural Ordinary Differential Equations</span>
-                            </div>
-                        </div>
-                        <div class="ongoing-date">Dec 2025</div>
-                    </div>
-
-                    <div class="ongoing-item" data-visual="representation">
-                        <div class="ongoing-number">05</div>
-                        <div class="ongoing-content">
-                            <h3 class="ongoing-title">Advances in Representation Learning</h3>
-                            <div class="ongoing-keywords">
-                                <span class="ongoing-tag tag-empirical">Empirical</span>
-                                <span class="ongoing-kw kw-rl">Reinforcement Learning</span>
-                                <span class="ongoing-kw kw-nn">Neural Networks</span>
-                            </div>
-                        </div>
-                        <div class="ongoing-date">Dec 2025</div>
-                        <ul class="ongoing-notes">
-                            <li>Learning state representations that keep what matters for control and discard nuisance variation, so policies hold up under visual and dynamics shifts.</li>
-                            <li>Studying how network design and training signals shape the embedding space, and how that structure relates to downstream return.</li>
-                        </ul>
-                    </div>
-
-                    <div class="ongoing-item" data-visual="multiagent">
-                        <div class="ongoing-number">06</div>
-                        <div class="ongoing-content">
-                            <h3 class="ongoing-title">Multi-Agent Learning Systems</h3>
-                            <div class="ongoing-keywords">
-                                <span class="ongoing-tag tag-theoretical">Theoretical</span>
-                                <span class="ongoing-kw kw-theory">Learning Theory</span>
-                                <span class="ongoing-kw kw-unsup">Unsupervised Learning</span>
-                            </div>
-                        </div>
-                        <div class="ongoing-date">Jan 2026</div>
-                    </div>
-                </div>
+            <section id="by-the-sea" class="story-sea">
+                <h2 class="section-title">A moment by the sea</h2>
+                <figure class="story-interlude">
+                    <img src="/assets/story/boy-by-the-sea.webp" width="1536" height="1024" loading="lazy" alt="Blue pencil sketch of a boy sitting by the sea, watching three gulls.">
+                </figure>
             </section>
 
-            <!-- Experience Section -->
             <section id="experience" class="section">
                 <h2 class="section-title">Experience</h2>
                 <div class="timeline">
                     <div class="timeline-item">
-                        <div class="timeline-period">2025 - Present</div>
+                        <div class="timeline-period">2026 – Present</div>
+                        <div class="timeline-content">
+                            <h3>AI Research Engineer</h3>
+                            <p class="institution">Algorithm R&amp;D Division, DS&amp;AI, VinSmart Future</p>
+                            <p class="details">
+                                Working on Forecasting Problems in Operations Research.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-period">2025 – Present</div>
                         <div class="timeline-content">
                             <h3>Research Assistant</h3>
                             <p class="institution">VinUni-Illinois Smart Health Center, VinUniversity</p>
                             <p class="details">
                                 Working on Modern Network Architectures and Techniques for Computer Vision.<br>
-                                Advisors: 
+                                Advisors:
                                 Assistant Prof. <a href="https://scholar.google.com/citations?user=s536Zc0AAAAJ" target="_blank">Huynh Thanh Trung</a>,
                                 Assistant Prof. <a href="https://scholar.google.com/citations?user=mXcFcNkAAAAJ" target="_blank">Pham Huy Hieu</a>.
                             </p>
                         </div>
                     </div>
                     <div class="timeline-item">
-                        <div class="timeline-period">2023 - Present</div>
+                        <div class="timeline-period">2023 – Present</div>
                         <div class="timeline-content">
                             <h3>Undergraduate Researcher</h3>
                             <p class="institution">Modeling, Simulation and Optimization Laboratory (MSOLab)</p>
@@ -865,10 +670,9 @@
                 </div>
             </section>
 
-            <!-- Awards Section -->
             <section id="awards" class="section">
                 <h2 class="section-title">Awards</h2>
-                
+
                 <div class="timeline">
                     <!-- Other Awards -->
                     <div class="timeline-item">
@@ -928,37 +732,31 @@
                 </div>
             </section>
 
-            <!-- Visitor Map Section -->
-            <section class="section">
-                <h2 class="section-title">Visitor</h2>
-                <div class="visitor-thanks">
-                    <div class="visitor-thanks-icon">👋</div>
-                    <div class="visitor-thanks-text">
-                        <p>Thank you for visiting my page! It means a lot to me.</p>
-                        <p>I am always happy to connect — whether you have a question, a collaboration idea, or just want to say hi. Feel free to reach out via email or any of the links above. I look forward to hearing from you!</p>
+        </div>
+        <section id="contact" class="story-contact" aria-labelledby="contact-title">
+            <div class="story-goodbye">
+                <h2 id="contact-title">Thanks for stopping by.</h2>
+                <p>If you’d like to collaborate or just say hello, I’d love to hear from you.</p>
+                <div class="goodbye-actions">
+                    <a class="story-link story-link-solid" href="mailto:tuankiet.nv2501@gmail.com">Get in touch</a>
+                    <button class="story-link visitor-toggle" type="button" aria-expanded="false" aria-controls="visitor-map">Visitor map</button>
+                </div>
+                <div class="story-visitors" id="visitor-map" hidden>
+                    <div class="clustrmap" data-visitor-map-src="https://mapmyvisitors.com/map.js?d=H3FK9MghuJ5dQ2IHGHWc-yQ5EXhXSBjaJHxsbs_n33k&amp;cl=ffffff&amp;w=a">
+                        <span class="visitor-map-placeholder" aria-hidden="true"></span>
                     </div>
                 </div>
-                <div class="clustrmap" data-visitor-map-src="https://mapmyvisitors.com/map.js?d=H3FK9MghuJ5dQ2IHGHWc-yQ5EXhXSBjaJHxsbs_n33k&cl=ffffff&w=a">
-                    <span class="visitor-map-placeholder" aria-hidden="true"></span>
-                </div>
-            </section>
-
-            <!-- Footer -->
-            <footer class="footer">
-                <p>&copy; 2025 Tuan Kiet. Last updated: August 1, 2026.</p>
-                <p class="footer-note">Template inspired by academic profile designs.</p>
-            </footer>
-        </main>
-    </div>
-
-    <!-- Edge rail: switches the Publications section between list and Research Lineage -->
-    <button class="lineage-edge" type="button" aria-pressed="false" aria-controls="publication-view-stage" aria-label="Show Research Lineage" title="Show Research Lineage">
-        <span class="lineage-edge-label">Research Lineage</span>
-        <span class="lineage-edge-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
-        </span>
-    </button>
-
+                <footer class="story-footer">
+                    <p>&copy; Nguyen Viet Tuan Kiet</p>
+                    <a href="#hello">Back to the beginning ↑</a>
+                </footer>
+            </div>
+        </section>
+    </main>
+    <dialog class="photo-lightbox" aria-label="Photo">
+        <form method="dialog"><button class="photo-lightbox-close" type="submit" aria-label="Close photo">×</button></form>
+        <img alt="">
+    </dialog>
     <script type="module" src="/js/main.js"></script>
 </body>
 </html>

@@ -3273,13 +3273,7 @@ body.lineage-mode .lineage-edge:hover .lineage-edge-arrow svg {
     transform: translateY(-0.3em);
 }
 
-/* ---------- Ongoing: animated pipeline under each direction ---------- */
-.ongoing-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
+/* ---------- Publication method diagrams ---------- */
 .ongoing-visual {
     --ov-red: var(--color-motion-red);
     --ov-champ: var(--color-motion-champagne);
@@ -3391,40 +3385,6 @@ body.lineage-mode .lineage-edge:hover .lineage-edge-arrow svg {
 @keyframes ov-spin { to { transform: rotate(360deg); } }
 
 /* Short notes under a diagram: what the group is working on. */
-.ongoing-notes {
-    width: 100%;
-    max-width: 540px;
-    margin: 0.1rem auto 0.35rem;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.35rem;
-}
-
-.ongoing-notes li {
-    position: relative;
-    padding-left: 1.1rem;
-    color: var(--color-text-light);
-    font-size: 0.85rem;
-    line-height: 1.55;
-}
-
-.ongoing-notes li::before {
-    content: '';
-    position: absolute;
-    left: 0.15rem;
-    top: 0.62em;
-    width: 0.45rem;
-    height: 2px;
-    background: var(--color-link);
-}
-
-/* Without the script the notes stay in the card; keep them out of its row. */
-.ongoing-item > .ongoing-notes {
-    display: none;
-}
-
-/* Paper figures reuse the Ongoing diagram language, as a card under a paper. */
 .pub-figure-wrap {
     display: grid;
     grid-template-rows: 0fr;
@@ -3444,9 +3404,11 @@ body.lineage-mode .lineage-edge:hover .lineage-edge-arrow svg {
     }
 }
 
-.pub-item.pub-expanded + .pub-figure-wrap {
-    grid-template-rows: 1fr;
-    opacity: 1;
+@media (max-width: 900px) {
+    .pub-item.pub-expanded + .pub-figure-wrap.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
 }
 
 /* Cards with a figure lead their tag row with a solid "Method" chip. */
@@ -3503,10 +3465,6 @@ body.lineage-mode .lineage-edge:hover .lineage-edge-arrow svg {
 
 @media (prefers-reduced-motion: reduce) {
     .pub-figure-chip svg { animation: none; }
-}
-
-@media (max-width: 900px) {
-    .pub-links .pub-figure-chip { display: none; }
 }
 
 .ongoing-visual.pub-figure {

@@ -3,124 +3,93 @@
  * Handles interactive features and utilities
  */
 
-import { initEntranceAnimations } from './animations.js';
-import { initOngoingVisuals, initPaperFigures } from './ongoing-visuals.js';
+import { initPaperFigures } from './ongoing-visuals.js';
+import { initStoryEffects } from './story-effects.js';
+import { initCrayon } from './crayon.js';
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize all features
-    initThemeToggle();
+document.addEventListener('DOMContentLoaded', () => {
+    initScrollChapters();
+    initGreeting();
     initNewsToggle();
-    initMobileMenu();
-    initActiveNavigation();
     initPublicationAccordion();
-    initLineageMode();
-    initVisitorMap();
-    initOngoingVisuals();
     initPaperFigures();
-    initThesisTitleFit();
-    initEntranceAnimations();
+    initPhotoLightbox();
+    initCrayon();
+    initStoryEffects();
+
+    initVisitorToggle();
 });
 
-/**
- * Light/dark theme toggle. Dark is the default theme.
- */
-function initThemeToggle() {
-    const toggle = document.querySelector('.theme-toggle');
-    if (!toggle) return;
+function initScrollChapters() {
+    const header = document.querySelector('.story-header');
+    const pages = document.querySelectorAll('#story-pages > section, .story-chapters > section');
+    const navigation = document.querySelectorAll('.story-nav a[href^="#"]');
 
-    function getCurrentTheme() {
-        return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-    }
+    if (!header || !pages.length) return;
+    const root = document.documentElement;
 
-    function setTheme(theme) {
-        if (theme === 'light') {
-            document.documentElement.dataset.theme = 'light';
-        } else {
-            delete document.documentElement.dataset.theme;
+    const syncHeaderHeight = () => {
+        root.style.setProperty('--story-header-height', `${header.offsetHeight}px`);
+    };
+    syncHeaderHeight();
+    new ResizeObserver(syncHeaderHeight).observe(header);
+
+    // The current link belongs to the last menu section whose top has passed
+    // a reading line a third of the way down; sections without a menu entry
+    // (Prospects, Setbacks, Ongoing…) keep the one before them lit.
+    const links = [...navigation].filter(link => link.hash && link.hash !== '#hello');
+    const targets = links
+        .map(link => ({ link, section: document.querySelector(link.hash) }))
+        .filter(entry => entry.section);
+
+    let ticking = false;
+    function syncCurrent() {
+        ticking = false;
+        const line = window.innerHeight * 0.33;
+        const atBottom = window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+        let current = null;
+        for (const entry of targets) {
+            if (entry.section.getBoundingClientRect().top <= line) current = entry;
         }
-
-        toggle.setAttribute(
-            'aria-label',
-            theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
-        );
-        toggle.setAttribute(
-            'title',
-            theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
-        );
-        toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-
-        try {
-            localStorage.setItem('theme', theme);
-        } catch (error) {}
-    }
-
-    setTheme(getCurrentTheme());
-
-    toggle.addEventListener('click', function() {
-        setTheme(getCurrentTheme() === 'light' ? 'dark' : 'light');
-    });
-}
-
-/**
- * Mobile hamburger menu toggle
- */
-function initMobileMenu() {
-    const navToggle = document.querySelector('.nav-toggle');
-    const navLinks = document.querySelector('.nav-links');
-    
-    if (!navToggle || !navLinks) return;
-    
-    function setMenu(open) {
-        navToggle.classList.toggle('active', open);
-        navLinks.classList.toggle('active', open);
-        navToggle.setAttribute('aria-expanded', String(open));
-        navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-    }
-
-    navToggle.addEventListener('click', function() {
-        setMenu(!navLinks.classList.contains('active'));
-    });
-    
-    // Close menu when clicking a link
-    navLinks.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function() {
-            setMenu(false);
-        });
-    });
-
-    document.addEventListener('click', event => {
-        if (navLinks.classList.contains('active') && !event.target.closest('.navbar')) setMenu(false);
-    });
-
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && navLinks.classList.contains('active')) {
-            setMenu(false);
-            navToggle.focus();
-        }
-    });
-}
-
-/**
- * Highlight the current section without overriding native anchor history.
- */
-function initActiveNavigation() {
-    const links = [...document.querySelectorAll('.nav-link[href^="#"]')];
-    const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
-    if (!links.length || !sections.length || !('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver(entries => {
-        const visible = entries.filter(entry => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        links.forEach(link => {
-            const active = link.getAttribute('href') === `#${visible.target.id}`;
-            link.classList.toggle('is-active', active);
-            if (active) link.setAttribute('aria-current', 'location');
+        if (atBottom) current = targets[targets.length - 1];
+        for (const { link } of targets) {
+            if (link === current?.link) link.setAttribute('aria-current', 'location');
             else link.removeAttribute('aria-current');
-        });
-    }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.1, 0.5] });
+        }
+    }
 
-    sections.forEach(section => observer.observe(section));
+    window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(syncCurrent);
+    }, { passive: true });
+    window.addEventListener('resize', syncCurrent);
+    syncCurrent();
+}
+
+function initGreeting() {
+    const mascot = document.querySelector('.hello-mascot');
+    if (!mascot) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function setSmile(smiling) {
+        mascot.classList.toggle('is-smiling', smiling);
+        mascot.setAttribute('aria-pressed', String(smiling));
+    }
+
+    let welcome;
+    const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        if (!reducedMotion.matches) welcome = window.setTimeout(() => setSmile(true), 850);
+    });
+    observer.observe(mascot);
+
+    mascot.addEventListener('click', () => {
+        observer.disconnect();
+        window.clearTimeout(welcome);
+        setSmile(!mascot.classList.contains('is-smiling'));
+    });
 }
 
 /**
@@ -132,7 +101,7 @@ function initNewsToggle() {
     if (!newsList) return;
 
     const newsItems = newsList.querySelectorAll('.news-item');
-    const maxVisible = 5; // Number of news items to show initially
+    const maxVisible = 8; // Number of news items to show initially
 
     if (newsItems.length > maxVisible) {
         newsList.classList.add('news-expandable');
@@ -259,38 +228,10 @@ function initPublicationAccordion() {
     }
 }
 
-/**
- * Keep the thesis title on one line on desktop by shrinking its font just
- * enough; on narrow screens it wraps normally.
- */
-function initThesisTitleFit() {
-    const title = document.querySelector('.edu-thesis-title');
-    if (!title) return;
-    const desktop = window.matchMedia('(min-width: 901px)');
-
-    function fit() {
-        title.style.fontSize = '';
-        title.classList.toggle('is-fitted', desktop.matches);
-        if (!desktop.matches) return;
-        const available = title.clientWidth;
-        const needed = title.scrollWidth;
-        if (needed > available) {
-            const base = parseFloat(getComputedStyle(title).fontSize);
-            title.style.fontSize = `${Math.floor(base * available / needed * 100) / 100}px`;
-        }
-    }
-
-    fit();
-    new ResizeObserver(fit).observe(title.parentElement);
-    document.fonts?.ready.then(fit);
-}
-
 function initVisitorMap() {
     const container = document.querySelector('[data-visitor-map-src]');
     if (!container) return;
 
-    // Load immediately so every visit is counted, not only those that scroll
-    // down to the map.
     const script = document.createElement('script');
     script.id = 'mapmyvisitors';
     script.src = container.dataset.visitorMapSrc;
@@ -299,259 +240,47 @@ function initVisitorMap() {
 }
 
 /**
- * Research Lineage mode.
- *
- * A fixed "edge rail" sits in the middle of the right-hand gutter while the
- * Publications section is on screen. Clicking it swaps the section content
- * between the publication list and the Research Lineage map, in place, while
- * the rail glides across to the left gutter and flips into a "back" control.
- */
-function initLineageMode() {
-    const section = document.querySelector('#publications');
-    const stage = section?.querySelector('.publication-view-stage');
-    const listPanel = section?.querySelector('[data-publication-view="list"]');
-    const lineagePanel = section?.querySelector('[data-publication-view="lineage"]');
-    const rail = document.querySelector('.lineage-edge');
-
-    if (!section || !stage || !listPanel || !lineagePanel || !rail) return;
-
-    const label = rail.querySelector('.lineage-edge-label');
-    const lineage = initResearchLineage(lineagePanel);
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    let showingLineage = false;
-    let transitioning = false;
-
-    function syncRail() {
-        const text = showingLineage ? 'Show publication list' : 'Show Research Lineage';
-        rail.setAttribute('aria-label', text);
-        rail.setAttribute('title', text);
-        rail.setAttribute('aria-pressed', String(showingLineage));
-        if (label) label.textContent = showingLineage ? 'Publication List' : 'Research Lineage';
-    }
-
-    // The rail only surfaces while the Publications section is on screen.
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => rail.classList.toggle('is-visible', entry.isIntersecting));
-    }, { rootMargin: '-10% 0px -10% 0px' });
-    observer.observe(section);
-
-    function setView(nextLineage) {
-        if (transitioning || nextLineage === showingLineage) return;
-        transitioning = true;
-
-        const current = showingLineage ? lineagePanel : listPanel;
-        const target = nextLineage ? lineagePanel : listPanel;
-        showingLineage = nextLineage;
-
-        document.body.classList.toggle('lineage-mode', showingLineage);
-        syncRail();
-
-        const outDuration = reduceMotion.matches ? 0 : 240;
-        const inDuration = reduceMotion.matches ? 0 : 500;
-
-        // Pin the stage height so it can animate between panel heights.
-        stage.classList.add('is-animating');
-        stage.style.height = `${stage.offsetHeight}px`;
-        if (!reduceMotion.matches) current.classList.add('view-leave');
-
-        window.setTimeout(() => {
-            current.classList.remove('view-leave');
-            current.hidden = true;
-            current.setAttribute('aria-hidden', 'true');
-
-            target.hidden = false;
-            target.setAttribute('aria-hidden', 'false');
-            if (!reduceMotion.matches) target.classList.add('view-enter');
-
-            stage.style.height = `${target.scrollHeight}px`;
-            requestAnimationFrame(() => lineage.redraw());
-
-            // Let GSAP ScrollTrigger re-measure the changed layout.
-            window.dispatchEvent(new Event('resize'));
-
-            window.setTimeout(() => {
-                target.classList.remove('view-enter');
-                stage.style.height = '';
-                stage.classList.remove('is-animating');
-                lineage.redraw();
-                transitioning = false;
-            }, inDuration);
-        }, outDuration);
-    }
-
-    rail.addEventListener('click', () => setView(!showingLineage));
-
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') setView(false);
-    });
-
-    syncRail();
-}
-
-function initResearchLineage(scope) {
-    const map = scope.querySelector('#publication-lineage-map');
-    const canvas = scope.querySelector('#publication-lineage-connections');
-    const context = canvas?.getContext('2d');
-    const nodes = map ? [...map.querySelectorAll('.publication-lineage-node')] : [];
-
-    if (!map || !canvas || !context || !nodes.length) {
-        return { redraw() {} };
-    }
-
-    const byId = new Map(nodes.map(node => [node.dataset.lineageId, node]));
-    const edges = nodes
-        .filter(node => node.dataset.lineageParent)
-        .map(node => ({ from: node.dataset.lineageParent, to: node.dataset.lineageId }));
-
-    let activeId = null;
-    let pinnedId = null;
-
-    function lineage(id) {
-        const visible = new Set([id]);
-        let changed = true;
-
-        while (changed) {
-            changed = false;
-            edges.forEach(({ from, to }) => {
-                if (visible.has(from) && !visible.has(to)) {
-                    visible.add(to);
-                    changed = true;
-                }
-            });
-        }
-
-        let cursor = byId.get(id);
-        while (cursor?.dataset.lineageParent) {
-            visible.add(cursor.dataset.lineageParent);
-            cursor = byId.get(cursor.dataset.lineageParent);
-        }
-
-        return visible;
-    }
-
-    function anchor(node, side) {
-        const mapBox = map.getBoundingClientRect();
-        const nodeBox = node.getBoundingClientRect();
-        return {
-            x: nodeBox.left - mapBox.left + nodeBox.width / 2,
-            y: nodeBox.top - mapBox.top + (side === 'bottom' ? nodeBox.height + 2 : -2),
-        };
-    }
-
-    function drawEdge(from, to, active) {
-        const rootStyle = getComputedStyle(document.documentElement);
-        const bend = Math.max(30, (to.y - from.y) * 0.42);
-        context.save();
-        context.strokeStyle = active
-            ? rootStyle.getPropertyValue('--color-link').trim()
-            : rootStyle.getPropertyValue('--color-border').trim();
-        context.globalAlpha = active ? 0.9 : (activeId ? 0.08 : 0.8);
-        context.lineWidth = active ? 1.7 : 1;
-        context.lineCap = 'round';
-        context.beginPath();
-        context.moveTo(from.x, from.y);
-        context.bezierCurveTo(from.x, from.y + bend, to.x, to.y - bend, to.x, to.y);
-        context.stroke();
-        context.restore();
-    }
-
-    function redraw() {
-        const box = map.getBoundingClientRect();
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(box.width * ratio);
-        canvas.height = Math.round(box.height * ratio);
-        canvas.style.width = `${box.width}px`;
-        canvas.style.height = `${box.height}px`;
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        context.clearRect(0, 0, box.width, box.height);
-
-        if (window.matchMedia('(max-width: 640px)').matches) return;
-
-        const visible = activeId ? lineage(activeId) : null;
-        edges.forEach(({ from, to }) => {
-            drawEdge(
-                anchor(byId.get(from), 'bottom'),
-                anchor(byId.get(to), 'top'),
-                Boolean(visible && visible.has(from) && visible.has(to)),
-            );
-        });
-    }
-
-    function renderState() {
-        const visible = activeId ? lineage(activeId) : null;
-        nodes.forEach(node => {
-            const isActive = node.dataset.lineageId === activeId;
-            const isRelated = Boolean(visible && visible.has(node.dataset.lineageId) && !isActive);
-            node.classList.toggle('is-active', isActive);
-            node.classList.toggle('is-descendant', isRelated);
-            node.classList.toggle('is-hidden-branch', Boolean(visible && !visible.has(node.dataset.lineageId)));
-            node.setAttribute('aria-pressed', String(node.dataset.lineageId === pinnedId));
-        });
-        redraw();
-    }
-
-    nodes.forEach(node => {
-        node.addEventListener('pointerenter', () => {
-            if (!pinnedId) activeId = node.dataset.lineageId;
-            renderState();
-        });
-
-        node.addEventListener('pointerleave', () => {
-            if (!pinnedId) activeId = null;
-            renderState();
-        });
-
-        node.addEventListener('focus', () => {
-            if (!pinnedId) activeId = node.dataset.lineageId;
-            renderState();
-        });
-
-        node.addEventListener('blur', () => {
-            if (!pinnedId) activeId = null;
-            renderState();
-        });
-
-        node.addEventListener('click', () => {
-            pinnedId = pinnedId === node.dataset.lineageId ? null : node.dataset.lineageId;
-            activeId = pinnedId;
-            renderState();
-        });
-    });
-
-    new ResizeObserver(redraw).observe(map);
-    new MutationObserver(redraw).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-    });
-
-    renderState();
-    return { redraw };
-}
-
-/**
  * Utility: Format date
  * @param {string} dateStr - Date string (e.g., "2025-12-29")
  * @returns {string} Formatted date (e.g., "Dec 2025")
  */
-function formatDate(dateStr) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const date = new Date(dateStr);
-    return `${months[date.getMonth()]} ${date.getFullYear()}`;
+
+/**
+ * Conference photos open full size in a native <dialog>.
+ */
+function initPhotoLightbox() {
+    const dialog = document.querySelector('.photo-lightbox');
+    const image = dialog?.querySelector('img');
+    if (!dialog || !image || typeof dialog.showModal !== 'function') return;
+
+    document.querySelectorAll('.pub-gallery-item').forEach(button => {
+        button.addEventListener('click', () => {
+            const thumb = button.querySelector('img');
+            image.src = button.dataset.full;
+            image.alt = thumb?.alt || '';
+            dialog.showModal();
+        });
+    });
+
+    // A click on the backdrop (outside the photo) closes it.
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+    });
 }
 
 /**
- * Utility: Update last modified date in footer
+ * "Visitor map" button: shows the map under the closing block and loads the
+ * third-party script only the first time it is opened.
  */
-function updateLastModified() {
-    const footer = document.querySelector('.footer p');
-    if (footer) {
-        const now = new Date();
-        const formatted = formatDate(now.toISOString().split('T')[0]);
-        footer.innerHTML = footer.innerHTML.replace(
-            /Last updated:.*?\./,
-            `Last updated: ${formatted}.`
-        );
-    }
-}   
+function initVisitorToggle() {
+    const button = document.querySelector('.visitor-toggle');
+    const panel = document.getElementById(button?.getAttribute('aria-controls') || '');
+    if (!button || !panel) return;
+
+    button.addEventListener('click', () => {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+        if (open && !document.querySelector('#mapmyvisitors')) initVisitorMap();
+    });
+}
