@@ -254,6 +254,10 @@ function initIdeaSparks() {
         return true;
     }
 
+    // every star breathes bigger and smaller, each on its own beat
+    paths.filter(path => path.classList.contains('idea-sketch-star'))
+        .forEach((star, i) => star.style.setProperty('--twinkle-delay', `${(-i * 0.6).toFixed(2)}s`));
+
     let shown = false;
     const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const observer = new IntersectionObserver(entries => {
@@ -265,14 +269,36 @@ function initIdeaSparks() {
             svg.classList.add('is-twinkling');
             return;
         }
+        // each part draws in quickly out of a soft blur, like ink settling
+        const unit = bw / svg.getBoundingClientRect().width;
+        const blurs = paths.map((path, k) => {
+            const filter = document.createElementNS(SVG_NS, 'filter');
+            filter.setAttribute('id', `idea-soft-${k}`);
+            ['x', 'y'].forEach(a => filter.setAttribute(a, '-50%'));
+            ['width', 'height'].forEach(a => filter.setAttribute(a, '200%'));
+            const blur = document.createElementNS(SVG_NS, 'feGaussianBlur');
+            blur.setAttribute('stdDeviation', String(5 * unit));
+            filter.appendChild(blur);
+            defs.appendChild(filter);
+            const target = lines.find(line => line.guide === path)?.ink || path;
+            target.setAttribute('filter', `url(#idea-soft-${k})`);
+            return { blur, target };
+        });
+        const targets = blurs.map(b => b.target);
         gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
-        gsap.to(paths, {
-            strokeDashoffset: 0,
-            duration: 0.55,
-            stagger: 0.32,
-            ease: 'power1.inOut',
-            delay: 0.3,
-            onComplete: () => svg.classList.add('is-twinkling'),
+        gsap.set(targets, { opacity: 0 });
+        const timing = { duration: 0.4, stagger: 0.14, delay: 0.1 };
+        gsap.to(paths, { strokeDashoffset: 0, ease: 'power1.out', ...timing });
+        gsap.to(targets, { opacity: 1, ease: 'power1.out', ...timing, duration: 0.6 });
+        gsap.to(blurs.map(b => b.blur), {
+            attr: { stdDeviation: 0 },
+            ease: 'power2.out',
+            ...timing,
+            duration: 0.9,
+            onComplete: () => {
+                blurs.forEach(({ target }) => target.removeAttribute('filter'));
+                svg.classList.add('is-twinkling');
+            },
         });
     }, { threshold: 0.4 });
     observer.observe(frame);

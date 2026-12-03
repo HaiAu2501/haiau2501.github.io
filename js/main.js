@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollChapters();
     initMobileMenu();
     initMoreAbout();
+    initInterestPapers();
     initGreeting();
     initNewsToggle();
     initPublicationAccordion();
@@ -162,27 +163,6 @@ function initPublicationAccordion() {
 
     const mobileQuery = window.matchMedia('(max-width: 900px)');
 
-    function setDetails(details, expanded) {
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (expanded) details.hidden = false;
-        if (reduceMotion || typeof details.animate !== 'function') {
-            details.hidden = !expanded;
-            return;
-        }
-
-        const height = details.scrollHeight;
-        const animation = details.animate([
-            { height: expanded ? '0px' : `${height}px`, opacity: expanded ? 0 : 1, transform: expanded ? 'translateY(-4px)' : 'none' },
-            { height: expanded ? `${height}px` : '0px', opacity: expanded ? 1 : 0, transform: expanded ? 'none' : 'translateY(-4px)' },
-        ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-
-        details.style.overflow = 'hidden';
-        animation.finished.finally(() => {
-            details.style.overflow = '';
-            details.hidden = !expanded;
-        });
-    }
-
     function placeDetailsForViewport(item, isMobile) {
         const content = item.querySelector('.pub-content');
         const details = item.querySelector('.pub-details') || item.nextElementSibling;
@@ -209,11 +189,11 @@ function initPublicationAccordion() {
             if (!toggle) return;
 
             if (mobileQuery.matches) {
-                const expanded = item.classList.contains('pub-expanded');
+                item.classList.remove('pub-expanded');
                 placeDetailsForViewport(item, true);
-                toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                toggle.removeAttribute('aria-expanded');
                 if (details && details.classList.contains('pub-details')) {
-                    details.hidden = !expanded;
+                    details.hidden = true;
                 }
             } else {
                 item.classList.remove('pub-expanded');
@@ -227,15 +207,12 @@ function initPublicationAccordion() {
         const toggle = item.querySelector('.pub-toggle');
         if (!toggle) return;
 
+        // On phones a card is just title, authors and tags; a tap opens the paper.
+        const paper = item.querySelector('.pub-links a.pub-link');
+        if (paper) item.classList.add('has-paper-link');
         toggle.addEventListener('click', function() {
-            if (!mobileQuery.matches) return;
-            item.classList.toggle('pub-expanded');
-            const expanded = item.classList.contains('pub-expanded');
-            const details = item.querySelector('.pub-details') || item.nextElementSibling;
-            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            if (details && details.classList.contains('pub-details')) {
-                setDetails(details, expanded);
-            }
+            if (!mobileQuery.matches || !paper) return;
+            window.location.href = paper.href;
         });
     });
 
@@ -325,6 +302,26 @@ function initMoreAbout() {
         if (!panel) return;
         toggle.setAttribute('aria-expanded', 'false');
         toggle.addEventListener('click', () => {
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            panel.classList.toggle('is-open', open);
+        });
+    });
+}
+
+/**
+ * Interests: a topic with accepted papers opens to list them. The arrow is
+ * the real button; a tap anywhere else on the row (but not on a paper link)
+ * does the same.
+ */
+function initInterestPapers() {
+    document.querySelectorAll('.interest.has-papers').forEach(row => {
+        const toggle = row.querySelector('.interest-toggle');
+        const panel = document.getElementById(toggle?.getAttribute('aria-controls') || '');
+        if (!toggle || !panel) return;
+        toggle.setAttribute('aria-expanded', 'false');
+        row.addEventListener('click', event => {
+            if (event.target.closest('a') || panel.contains(event.target)) return;
             const open = toggle.getAttribute('aria-expanded') !== 'true';
             toggle.setAttribute('aria-expanded', String(open));
             panel.classList.toggle('is-open', open);
