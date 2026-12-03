@@ -1035,6 +1035,34 @@ button.story-link { -webkit-appearance: none; appearance: none; }
     .story-site .timeline-item:hover { background: transparent; transform: translateX(6px); }
 }
 
+/* ---------- Thesis: a small note under the degree, on the same left edge ---------- */
+
+.edu-thesis { margin-top: .7rem; }
+
+.story-site .edu-thesis p { margin: 0; line-height: 1.55; }
+
+.story-site .edu-thesis-kind {
+    color: var(--story-ink);
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.story-site .edu-thesis-kind strong { font-weight: 700; }
+
+.story-site .edu-thesis-title {
+    color: var(--color-text);
+    font-size: .95rem;
+    font-weight: 500;
+    font-style: italic;
+}
+
+.story-site .edu-thesis-meta {
+    color: var(--color-text-muted);
+    font-size: .85rem;
+}
+
 /* ---------- MOTIF photos ---------- */
 
 .pub-gallery { margin: .4rem 0 1.6rem; padding-inline: clamp(.7rem, 2.5vw, 1.35rem); }
