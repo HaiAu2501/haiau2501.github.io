@@ -28,6 +28,7 @@
     --frame-gap: clamp(1rem, 2.5vw, 2rem);
     --section-space: clamp(3.5rem, 8vw, 6rem);
     --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-fold: cubic-bezier(.45, .05, .25, 1);
 
     --color-bg: var(--story-paper);
     --color-bg-light: var(--story-milk);
@@ -428,6 +429,27 @@ html {
     margin-inline: 0;
 }
 
+/* Body prose is set like a paper: both edges straight, long words split
+   with a hyphen, never one word alone on the last line. Only where the
+   column is wide: on a phone a line holds about forty characters, and
+   justifying that leaves wide holes between words (an email address or a
+   long name cannot move), so there the text keeps one straight left edge. */
+.story-site #about > p,
+.story-site #prospects > p,
+.story-site #about .about-research p,
+.interest-note {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    text-wrap: pretty;
+}
+
+@media (min-width: 701px) {
+    .story-site #about > p,
+    .story-site #prospects > p,
+    .story-site #about .about-research p,
+    .interest-note { text-align: justify; }
+}
+
 /* ---------- About ---------- */
 
 .story-site #about { padding-top: var(--section-space); }
@@ -511,15 +533,19 @@ html {
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform .45s var(--ease-out);
+    transition: transform var(--fold, .6s) var(--ease-fold);
 }
 
 .more-toggle[aria-expanded="true"] .more-chevron { transform: rotate(180deg); }
 
+/* --fold is each panel's own time, set by main.js from its height, so every
+   panel unfolds at the same calm speed. --ease-fold starts and ends softly
+   and moves evenly in between, instead of leaping open in the first frames
+   the way a strong ease-out does. */
 .more-panel {
     display: grid;
     grid-template-rows: 1fr;
-    transition: grid-template-rows .5s var(--ease-out), opacity .4s ease;
+    transition: grid-template-rows var(--fold, .6s) var(--ease-fold), opacity var(--fold, .6s) ease;
 }
 
 .more-panel-inner { min-height: 0; overflow: hidden; }
@@ -531,7 +557,7 @@ html {
     grid-template-rows: 0fr;
     opacity: 0;
     visibility: hidden;
-    transition: grid-template-rows .5s var(--ease-out), opacity .3s ease, visibility 0s .5s;
+    transition: grid-template-rows var(--fold, .6s) var(--ease-fold), opacity calc(var(--fold, .6s) * .7) ease, visibility 0s var(--fold, .6s);
 }
 
 @media (max-width: 700px) {
@@ -583,11 +609,10 @@ html {
 
 .story-site .event-stream .news-item:last-child { border-bottom: 0; }
 
-/* collapsed items must take no room, or "Show more" floats far below the list */
+/* the earlier items fold out under the first eight; their dividing line
+   sits inside the fold, so it opens and closes with them */
 
-.story-site .news-expandable .news-extra.is-collapsed { padding-block: 0; border-bottom-width: 0; }
-
-.story-site .news-expandable .news-item:nth-last-child(1 of :not(.is-collapsed)) { border-bottom: 0; }
+.story-site .news-more .news-item:first-child { border-top: 1px dashed var(--story-rule); }
 
 .story-site .event-stream .news-item::before { content: none; }
 
@@ -778,10 +803,14 @@ html {
     transform: translateY(-50%);
 }
 
+/* The date axis hangs under the last topic's track, so when that topic
+   opens its words fold out below the dates and nothing above them moves. */
+.interest:has(> .interest-axis) { padding-bottom: 0; }
+
 .interest-axis {
     position: relative;
     height: 1.2rem;
-    margin-top: .55rem;
+    margin-top: 1.55rem;
     color: var(--color-text-light);
     font-size: .8rem;
     font-weight: 600;
@@ -798,8 +827,8 @@ html {
 .interest-star {
     --size: 1.25rem;
     position: absolute;
-    /* centre on the last track: up past the axis gap, the row's bottom
-       padding and half the track (.55 + 1 + .35rem) */
+    /* centre on the last track: up past the axis gap and half the track
+       (1.55 + .35rem) */
     top: calc(-1.9rem - var(--size) / 2);
     left: 0;
     z-index: 1;
@@ -886,10 +915,13 @@ html {
 
 .interest-toggle[aria-expanded="true"] .more-chevron { transform: rotate(180deg); }
 
+/* one gap above the papers and one below them, before the paragraph */
+.interest-panel { --interest-gap: 1.2rem; }
+
 .interest-papers {
     display: grid;
     gap: .45rem;
-    margin: .85rem 0 0;
+    margin: var(--interest-gap) 0 0;
     padding: 0;
     list-style: none;
     counter-reset: paper;
@@ -912,6 +944,25 @@ html {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+
+/* a few words under the papers, in the topic author's own voice */
+.interest-note {
+    /* measured by eye, from the baseline of the last title to the top of
+       these words, the same gap as from the track to the first title: take
+       off this paragraph's extra line spacing (.21em) and the empty space
+       under the title's letters (.34em) */
+    margin: calc(var(--interest-gap) - .55em) 0 0;
+    color: var(--color-text-muted);
+    font-size: .92rem;
+    line-height: 1.65;
+}
+
+/* a topic with words but no papers: the words sit as far under the track as
+   a first title would */
+.interest-note:first-child { margin-top: calc(var(--interest-gap) - .1em); }
+
+/* under the date axis, the same gap again, measured from the dates' baseline */
+.interest-axis + .interest-panel .interest-note:first-child { margin-top: calc(var(--interest-gap) - .65em); }
 
 /* papers still under review: no title or link yet */
 .interest-papers li.is-anonymous { color: var(--color-text-muted); }

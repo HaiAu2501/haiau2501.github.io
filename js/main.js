@@ -114,47 +114,45 @@ function initGreeting() {
 }
 
 /**
- * Toggle for showing more/less news items
- * Add class 'news-expandable' to news-list and limit initial display
+ * News shows its first eight items; the rest wait in a fold under them and
+ * open with the same paced, soft motion as every other panel on the page.
  */
 function initNewsToggle() {
     const newsList = document.querySelector('.news-list');
     if (!newsList) return;
 
-    const newsItems = newsList.querySelectorAll('.news-item');
-    const maxVisible = 8; // Number of news items to show initially
+    const maxVisible = 8;
+    const extra = [...newsList.querySelectorAll(':scope > .news-item')].slice(maxVisible);
+    if (!extra.length) return;
 
-    if (newsItems.length > maxVisible) {
-        newsList.classList.add('news-expandable');
-        newsItems.forEach((item, index) => {
-            if (index >= maxVisible) {
-                item.classList.add('news-extra', 'is-collapsed');
-            }
-        });
+    const panel = document.createElement('div');
+    panel.className = 'more-panel news-more';
+    panel.id = 'news-more';
+    const inner = document.createElement('div');
+    inner.className = 'more-panel-inner';
+    const list = document.createElement('ul');
+    list.className = newsList.className;
+    list.setAttribute('aria-label', 'Earlier milestones');
+    list.append(...extra);
+    inner.append(list);
+    panel.append(inner);
+    newsList.after(panel);
 
-        // Create toggle button
-        const toggleBtn = document.createElement('button');
-        toggleBtn.className = 'news-toggle';
-        toggleBtn.type = 'button';
-        toggleBtn.textContent = `Show more (${newsItems.length - maxVisible} more)`;
-        toggleBtn.setAttribute('aria-expanded', 'false');
-
-        let expanded = false;
-        toggleBtn.addEventListener('click', function() {
-            expanded = !expanded;
-            newsItems.forEach((item, index) => {
-                if (index >= maxVisible) {
-                    item.classList.toggle('is-collapsed', !expanded);
-                }
-            });
-            toggleBtn.setAttribute('aria-expanded', String(expanded));
-            toggleBtn.textContent = expanded 
-                ? 'Show less' 
-                : `Show more (${newsItems.length - maxVisible} more)`;
-        });
-
-        newsList.parentNode.appendChild(toggleBtn);
-    }
+    const label = open => (open ? 'Show less' : `Show more (${extra.length} more)`);
+    const toggle = document.createElement('button');
+    toggle.className = 'news-toggle';
+    toggle.type = 'button';
+    toggle.textContent = label(false);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', panel.id);
+    toggle.addEventListener('click', () => {
+        const open = !panel.classList.contains('is-open');
+        paceFold(panel);
+        panel.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = label(open);
+    });
+    panel.after(toggle);
 }
 
 function initPublicationAccordion() {
@@ -303,6 +301,7 @@ function initMoreAbout() {
         toggle.setAttribute('aria-expanded', 'false');
         toggle.addEventListener('click', () => {
             const open = toggle.getAttribute('aria-expanded') !== 'true';
+            paceFold(panel);
             toggle.setAttribute('aria-expanded', String(open));
             panel.classList.toggle('is-open', open);
         });
@@ -323,10 +322,23 @@ function initInterestPapers() {
         row.addEventListener('click', event => {
             if (event.target.closest('a') || panel.contains(event.target)) return;
             const open = toggle.getAttribute('aria-expanded') !== 'true';
+            paceFold(panel);
             toggle.setAttribute('aria-expanded', String(open));
             panel.classList.toggle('is-open', open);
         });
     });
+}
+
+/**
+ * Every fold moves at one calm speed (about 350px a second), so a tall
+ * panel does not rush open while a short one dawdles. Short panels still
+ * take .45s, and none takes longer than .8s. The time is set on the
+ * panel's row, so its arrow turns in step with it.
+ */
+function paceFold(panel) {
+    const height = panel.firstElementChild?.scrollHeight || 0;
+    const seconds = Math.min(0.8, Math.max(0.45, height / 350));
+    panel.parentElement.style.setProperty('--fold', `${seconds.toFixed(2)}s`);
 }
 
 /**
