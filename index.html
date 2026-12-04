@@ -20,9 +20,10 @@
     <title>Nguyen Viet Tuan Kiet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght,SOFT@9..144,400,70;9..144,600,70&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght,SOFT@9..144,400,70;9..144,600,70&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/story.css">
+    <link rel="stylesheet" href="/css/print.css" media="print">
     <!-- papers:jsonld -->
 </head>
 <body class="story-site">
@@ -90,7 +91,7 @@
                         <a href="mailto:tuankiet.nv2501@gmail.com">Email</a>
                         <a href="https://github.com/HaiAu2501">GitHub</a>
                         <a href="https://scholar.google.com/citations?user=opdHOGgAAAAJ">Google Scholar</a>
-                        <a href="/cv.pdf">CV</a>
+                        <a href="#cv" data-print-cv>CV</a>
                     </div>
                 </header>
                 <p>
@@ -490,7 +491,7 @@
                 <h2 class="section-title">Experience</h2>
                 <div class="timeline">
                     <div class="timeline-item">
-                        <div class="timeline-period">2026 – Present</div>
+                        <div class="timeline-period">Sep 2026 – Present</div>
                         <div class="timeline-content">
                             <h3>AI Research Engineer</h3>
                             <p class="institution">Algorithm R&amp;D Division, DS&amp;AI, VinSmart Future</p>
@@ -500,7 +501,7 @@
                         </div>
                     </div>
                     <div class="timeline-item">
-                        <div class="timeline-period">2025 – Present</div>
+                        <div class="timeline-period">Dec 2025 – May 2026</div>
                         <div class="timeline-content">
                             <h3>Research Assistant</h3>
                             <p class="institution">VinUni-Illinois Smart Health Center, VinUniversity</p>
@@ -513,10 +514,10 @@
                         </div>
                     </div>
                     <div class="timeline-item">
-                        <div class="timeline-period">2023 – Present</div>
+                        <div class="timeline-period">Jun 2024 – Dec 2026</div>
                         <div class="timeline-content">
                             <h3>Undergraduate Researcher</h3>
-                            <p class="institution">Modeling, Simulation and Optimization Laboratory (MSOLab)</p>
+                            <p class="institution">Modeling, Simulation and Optimization&nbsp;Laboratory&nbsp;(MSOLab)<br>BKAI Research Center, Hanoi University of Science and&nbsp;Technology</p>
                             <p class="details">
                                 Research on Large Language Models for Combinatorial Optimization.<br>
                                 Supervised by Prof. <a href="https://scholar.google.com/citations?user=vJYe5lkAAAAJ" target="_blank">Huynh Thi Thanh Binh</a>.
@@ -524,6 +525,35 @@
                         </div>
                     </div>
                 </div>
+                <!-- industry training: folded on the web, always printed on the CV -->
+                <div id="experience-more" class="more-panel experience-more">
+                    <div class="more-panel-inner">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-period">2025 – 2026</div>
+                                <div class="timeline-content">
+                                    <h3>AI Engineering Intern</h3>
+                                    <p class="institution">Vingroup AI Engineer Training Program, Vingroup Corporation</p>
+                                    <p class="details">
+                                        Applied machine learning to real-world projects in computer vision and NLP.<br>
+                                        Ranked among the top 5 trainees of the program.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-period">2024 – 2025</div>
+                                <div class="timeline-content">
+                                    <h3>AI Engineering Intern</h3>
+                                    <p class="institution">Viettel Digital Talent Program, Viettel Group</p>
+                                    <p class="details">
+                                        Intensive AI training under industry mentors, with applied AI research projects.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="news-toggle" type="button" data-fold="experience-more" aria-controls="experience-more" aria-expanded="false">Show more (2 more)</button>
             </section>
 
             <section id="awards" class="section">

@@ -58,7 +58,8 @@ function card(paper, me) {
                                     <h3 class="pub-title${clip}">${paper.title}</h3>
                                     <div class="pub-authors${clip}">
                                         <span class="pub-author-list">${authors(paper, me)}</span>
-                                    </div>
+                                    </div>${paper.summary ? `
+                                    <span class="pub-summary">${paper.summary}</span>` : ''}
                                 </span>
                                 <span class="pub-mobile-tags">
                                     ${paper.tags.map(tag => chip(tag, 'mobile')).join('\n                                    ')}${mobileNote}

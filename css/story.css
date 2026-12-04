@@ -4,6 +4,9 @@
    ============================================ */
 
 :root[data-theme="light"] {
+    /* every date on the page: a monospaced cut of the body font, so
+       "May 2026" and "Mar 2026" are exactly as long as each other */
+    --font-date: "DM Mono", ui-monospace, monospace;
     --story-paper: #ffffff;
     --story-milk: #eaf4ff;
     --story-blue: #188ffb;
@@ -616,7 +619,7 @@ html {
 
 .story-site .event-stream .news-item::before { content: none; }
 
-.story-site .event-stream .news-date { color: var(--story-ink); }
+.story-site .event-stream .news-date { color: var(--story-ink); font-family: var(--font-date); }
 
 .story-site .event-stream .news-item[data-event="accepted"] .news-date { color: var(--story-blue); }
 
@@ -658,6 +661,9 @@ html {
 .story-site .metric-card span { color: var(--story-ink); }
 
 .story-site .pub-item { border: 0; border-top: 1px solid var(--story-rule); border-radius: 0; padding-inline: clamp(.7rem, 2.5vw, 1.35rem); }
+
+/* one-line summaries are written for the printed CV; the web keeps its keywords */
+.pub-summary { display: none; }
 
 .story-site .pub-title { font-family: var(--story-display); font-size: clamp(1.12rem, 2.25vw, 1.42rem); font-weight: 600; text-wrap: pretty; }
 
@@ -759,9 +765,10 @@ html {
 .interest-period {
     margin: .15rem 0 .6rem;
     color: var(--story-ink);
-    font-size: .82rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-date);
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: -.01em;
 }
 
 .story-site .section .interest-period { line-height: 1.4; }
@@ -1265,7 +1272,8 @@ button.story-link { -webkit-appearance: none; appearance: none; }
 
 .story-site .timeline-item {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    /* wide enough for the longest period, "Dec 2025 – May 2026", on one line */
+    grid-template-columns: 9.5rem minmax(0, 1fr);
     gap: 1.25rem;
     margin: 0;
     padding: 1.05rem 0;
@@ -1275,12 +1283,19 @@ button.story-link { -webkit-appearance: none; appearance: none; }
 
 .story-site .timeline-item:last-child { border-bottom: 0; }
 
+/* rows folded under "Show more" carry their own dividing line, so it opens
+   and closes with them */
+.story-site .more-panel .timeline > .timeline-item:first-child { border-top: 1px dashed var(--story-rule); }
+
 .story-site .timeline-period {
     width: auto;
+    white-space: nowrap;
     padding-top: .25rem;
     color: var(--story-ink);
-    font-size: .85rem;
-    font-weight: 600;
+    font-family: var(--font-date);
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: -.01em;
     font-variant-numeric: tabular-nums;
 }
 

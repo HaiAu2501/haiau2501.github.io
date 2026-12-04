@@ -13,6 +13,9 @@
  *               anything else is a history chip with a tick, e.g. 'AAAI 2027'
  *   line      the one short line under a phone card, e.g. 'AAAI 2026 · Oral'
  *   venue     optional full venue line, HTML allowed
+ *   summary   what the paper does in a few words, well under one line; it may
+ *             reuse title words but never a 3-word run of the title
+ *             (printed CV only, for now)
  *   keywords  shown when the card opens
  *   links     [label, url] pairs; the first is the paper itself
  *   note      optional grey note after the links, e.g. '[code coming soon]'
@@ -47,6 +50,7 @@ export const papers = [
         authors: [ME],
         tags: ['preprint'],
         line: 'Preprint',
+        summary: "Training one robot from a swarm that shares every action",
         keywords: 'Broadcast Exploration, Swarm Reinforcement Learning, Shared-Action Planning',
         links: [['Paper', 'https://www.alphaxiv.org/abs/2612.broadcast-exploration-swarm-learning']],
         interest: 'rl',
@@ -57,6 +61,7 @@ export const papers = [
         authors: [`${ME}*`, 'Bui Dinh Pham*', 'Tran Cong Dao'],
         tags: ['preprint'],
         line: 'Preprint',
+        summary: "Digital twins that keep only the junctions where routes split",
         keywords: 'Digital Twins, World Models, Contingency Planning',
         links: [
             ['Paper', 'https://www.alphaxiv.org/abs/2612.keep-what-can-fail'],
@@ -73,6 +78,7 @@ export const papers = [
         tags: ['preprint'],
         line: 'Preprint',
         venue: 'Rejected at AAAI 2027',
+        summary: "Learned search objectives that guide solvers under tight budgets",
         keywords: 'LLMs for Code Generation, Black-Box Optimization, Novelty Search',
         links: [['Paper', 'https://arxiv.org/abs/2607.27630']],
         note: '[code coming soon]',
@@ -86,6 +92,7 @@ export const papers = [
         tags: ['AAAI 2027'],
         line: 'AAAI 2027',
         venue: 'AAAI Conference on Artificial Intelligence, AAAI 2027',
+        summary: "Finding dormant actuator faults before the robot's next task",
         keywords: 'Reinforcement Learning, Policy Adaptation, Fault Detection',
         links: [['Paper', 'https://www.alphaxiv.org/abs/2608.diagnose-recover-certify-task-readiness']],
         note: '[code coming soon]',
@@ -98,6 +105,7 @@ export const papers = [
         tags: ['workshop', 'RSSW 2026'],
         line: 'RSS 2026 Workshop',
         venue: 'Workshop on Robot World Models, RSS 2026',
+        summary: "Symbolic dynamics laws refined by neural corrections for control",
         keywords: 'Neuro-Symbolic AI, World Models, Continuous Control, Robotics',
         links: [['Paper', 'https://openreview.net/forum?id=92yyPZivbN']],
         note: '[code coming soon]',
@@ -110,6 +118,7 @@ export const papers = [
         tags: ['workshop', 'ICMLW 2026'],
         line: 'ICML 2026 Workshop',
         venue: 'Workshop on Deep Learning for Code, ICML 2026',
+        summary: "Heuristic portfolios that keep learning as instances drift",
         keywords: 'LLMs for Code Generation, Automatic Heuristic Design, Continual Learning',
         links: [['Paper', 'https://openreview.net/forum?id=sVYB5IihO2']],
         note: '[code coming soon]',
@@ -126,6 +135,7 @@ export const papers = [
         tags: ['AAAI 2027', 'workshop', 'ICMLW 2026'],
         line: 'AAAI 2027',
         venue: 'AAAI Conference on Artificial Intelligence, AAAI 2027 — Earlier version at Workshop on Planning in the Era of LLMs, ICML 2026',
+        summary: "Agents share principles instead of code while planning together",
         keywords: 'Multi-Agent Planning, Robotics, Program Synthesis, Skill Discovery',
         links: [
             ['Paper', 'https://arxiv.org/abs/2607.16745v2'],
@@ -142,6 +152,7 @@ export const papers = [
         tags: ['preprint', 'workshop', 'ICMLW 2026'],
         line: 'ICML 2026 Workshop',
         venue: 'Rejected at NeurIPS 2026 — Early version at Workshop on Deep Learning for Code, ICML 2026',
+        summary: "Searching over knowledge first, with code as its test",
         keywords: 'Automatic Heuristic Design, Combinatorial Optimization, Large Language Models',
         links: [
             ['Paper', 'https://arxiv.org/abs/2605.06123'],
@@ -158,6 +169,7 @@ export const papers = [
         tags: ['workshop', 'CVPRW 2026'],
         line: 'CVPR 2026 Workshop',
         venue: 'Workshop on Test-Time Scaling for Computer Vision, CVPR 2026',
+        summary: "Adapting image regressors to new domains without source data",
         keywords: 'Test-Time Adaptation, Image Regression, Feature Alignment',
         links: [['Paper', 'https://arxiv.org/abs/2603.09338']],
         note: '[code coming soon]',
@@ -170,6 +182,7 @@ export const papers = [
         tags: ['workshop', 'ICLRW 2026'],
         line: 'ICLR 2026 Workshop',
         venue: 'Workshop on Multi-Agent Learning and Its Opportunities in the Era of Generative AI, ICLR 2026',
+        summary: "LLM feature priors that make tree ensembles more robust",
         keywords: 'Tabular Learning, Large Language Models, Multi-Agent Learning',
         links: [
             ['Paper', 'https://openreview.net/forum?id=bBIA4TVEBG'],
@@ -183,11 +196,12 @@ export const papers = [
         figure: 'motif',
         clip: false,
         astar: true,
-        title: 'MOTIF: Multi&#8209;strategy Optimization via Turn&#8209;based Interaction Framework',
+        title: 'MOTIF: Multi&#8209;Strategy Optimization via Turn&#8209;Based Interactive Framework',
         authors: [ME, 'Dao Van Tung', 'Tran Cong Dao', 'Huynh Thi Thanh Binh'],
         tags: ['oral', 'AAAI 2026'],
         line: 'AAAI 2026 · Oral',
         venue: 'AAAI Conference on Artificial Intelligence, AAAI 2026',
+        summary: "Two LLM agents take turns improving solver components with MCTS",
         keywords: 'Combinatorial Optimization, Automatic Algorithm Design, Multi-Agent Prompting',
         links: [
             ['Paper', 'https://arxiv.org/abs/2508.03929'],

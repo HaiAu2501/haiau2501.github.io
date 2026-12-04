@@ -97,7 +97,7 @@ function initChapterReveals() {
         '#news .news-list:not(.news-more .news-list) > .news-item', '#setbacks .news-item',
         '.idea-line', '.idea-quote', '.publication-metrics .metric-card', '.publications-list > *',
         '.interest',
-        '.timeline-item',
+        '.timeline-item:not(.more-panel .timeline-item)',
         '.story-goodbye > :not(svg)',
     ].join(',')).concat(figures);
     if (blocks.length) {

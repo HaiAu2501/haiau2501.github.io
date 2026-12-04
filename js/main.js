@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initInterestPapers();
     initGreeting();
     initNewsToggle();
+    initFolds();
+    initPublicCV();
     initPublicationAccordion();
     initPaperFigures();
     initPhotoLightbox();
@@ -153,6 +155,42 @@ function initNewsToggle() {
         toggle.textContent = label(open);
     });
     panel.after(toggle);
+}
+
+/**
+ * Any "Show more" button with data-fold opens the panel it names, with the
+ * same paced motion as every other fold.
+ */
+function initFolds() {
+    document.querySelectorAll('[data-fold]').forEach(toggle => {
+        const panel = document.getElementById(toggle.dataset.fold);
+        if (!panel) return;
+        const closedLabel = toggle.textContent;
+        toggle.addEventListener('click', () => {
+            const open = !panel.classList.contains('is-open');
+            paceFold(panel);
+            panel.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.textContent = open ? 'Show less' : closedLabel;
+        });
+    });
+}
+
+/**
+ * The public CV is this page, printed (see css/print.css). The "CV" link
+ * opens the print dialog; while it is open the title names the file, so
+ * "Save as PDF" suggests a sensible file name.
+ */
+function initPublicCV() {
+    const title = document.title;
+    window.addEventListener('beforeprint', () => { document.title = `${title} – CV`; });
+    window.addEventListener('afterprint', () => { document.title = title; });
+    document.querySelectorAll('[data-print-cv]').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            window.print();
+        });
+    });
 }
 
 function initPublicationAccordion() {

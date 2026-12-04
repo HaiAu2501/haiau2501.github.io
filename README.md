@@ -35,14 +35,13 @@ GSAP-driven site animation lives in `js/animations.js`. Keep new motion subtle a
 │   ├── images/
 │   │   └── avatar.jpg      # Your profile photo
 ├── public/
-│   └── cv.pdf              # Your CV, available at /cv.pdf
 └── README.md               # This file
 ```
 
 ## 🚀 Quick Start
 
 1. **Add your photo**: Place your profile photo at `assets/images/avatar.jpg`
-2. **Add your CV**: Place your CV at `assets/cv.pdf`
+2. **Public CV**: the "CV" link prints this page as a CV (`css/print.css`); private, job-specific CVs go in `bin/`, which git ignores
 3. **Edit content**: Update `index.html` with your information
 4. **Deploy**: Push to GitHub and enable GitHub Pages
 
