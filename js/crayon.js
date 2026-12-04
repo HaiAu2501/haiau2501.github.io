@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { hurry, keepPace } from './motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -121,9 +122,7 @@ function decorateEmphasis(motion) {
             trigger: title,
             start: 'top 85%',
             once: true,
-            onEnter: () => {
-                drawStrokes(doodle, { delay: 0.35, duration: 1.1 });
-            },
+            onEnter: () => keepPace(drawStrokes(doodle, { delay: 0.2, duration: 0.9 })),
         });
     });
 }
@@ -287,19 +286,17 @@ function initIdeaSparks() {
         const targets = blurs.map(b => b.target);
         gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
         gsap.set(targets, { opacity: 0 });
-        const timing = { duration: 0.4, stagger: 0.14, delay: 0.1 };
-        gsap.to(paths, { strokeDashoffset: 0, ease: 'power1.out', ...timing });
-        gsap.to(targets, { opacity: 1, ease: 'power1.out', ...timing, duration: 0.6 });
-        gsap.to(blurs.map(b => b.blur), {
-            attr: { stdDeviation: 0 },
-            ease: 'power2.out',
-            ...timing,
-            duration: 0.9,
+        const timing = { duration: 0.4, stagger: 0.14 };
+        keepPace(gsap.timeline({
+            delay: 0.1,
             onComplete: () => {
                 blurs.forEach(({ target }) => target.removeAttribute('filter'));
                 svg.classList.add('is-twinkling');
             },
-        });
+        })
+            .to(paths, { strokeDashoffset: 0, ease: 'power1.out', ...timing }, 0)
+            .to(targets, { opacity: 1, ease: 'power1.out', ...timing, duration: 0.6 }, 0)
+            .to(blurs.map(b => b.blur), { attr: { stdDeviation: 0 }, ease: 'power2.out', ...timing, duration: 0.9 }, 0));
     }, { threshold: 0.4 });
     observer.observe(frame);
 
@@ -322,7 +319,12 @@ function initHighlighter(motion) {
             trigger: mark,
             start: 'top 80%',
             once: true,
-            onEnter: () => mark.classList.add('is-lit'),
+            onEnter: () => {
+                // the stroke keeps pace with the reader, like every entrance
+                const h = hurry();
+                mark.style.transitionDuration = h >= 1 ? '0s' : `${(1.1 / (1 + h * 3)).toFixed(2)}s`;
+                mark.classList.add('is-lit');
+            },
         });
     });
 }

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MOTION, keepPace, prepare, reveal } from './motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -83,94 +84,60 @@ function initHello() {
     }
 }
 
-// Each chapter's heading rises and draws its accent line; the content
-// follows in a short cascade. Runs once per element.
+// Every block on the page comes in the same way: it rises a little and fades
+// in, as part of one short cascade with whatever else entered at the same
+// moment. Headings, paragraphs, cards and drawings all share that one rhythm,
+// and it keeps pace with the reader (see motion.js). Runs once per element.
 function initChapterReveals() {
-    const intro = document.querySelector('.chapter-intro');
-    if (intro) {
-        gsap.from(intro.children, {
-            autoAlpha: 0,
-            y: 30,
-            stagger: 0.1,
-            duration: 0.9,
-            ease: 'expo.out',
-            scrollTrigger: { trigger: intro, start: 'top 85%', once: true },
-        });
-    }
-
-    gsap.utils.toArray('.story-chapters .section-title').forEach(title => {
-        gsap.from(title, {
-            autoAlpha: 0, y: 30, duration: 0.85, ease: 'expo.out',
-            scrollTrigger: { trigger: title, start: 'top 88%', once: true },
-        });
-    });
-
+    const figures = gsap.utils.toArray('.story-interlude, .idea-art')
+        .filter(figure => figure.querySelector('img'));
     const blocks = gsap.utils.toArray([
+        '.chapter-intro > *', '.story-chapters .section-title',
         '#about > p', '#about .more-about', '#prospects > p',
         '#news .news-item:not(.is-collapsed)', '#setbacks .news-item',
         '.idea-line', '.idea-quote', '.publication-metrics .metric-card', '.publications-list > *',
         '.interest',
         '.timeline-item',
-    ].join(','));
-    if (!blocks.length) return;
-
-    gsap.set(blocks, { autoAlpha: 0, y: 26 });
-    ScrollTrigger.batch(blocks, {
-        start: 'top 92%',
-        once: true,
-        onEnter: batch => gsap.to(batch, {
-            autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.7, ease: 'power3.out', overwrite: true,
-        }),
-    });
-
-    // The closing block reveals as one short sequence when it comes into view.
-    const goodbye = document.querySelector('.story-goodbye');
-    if (goodbye) {
-        gsap.from(goodbye.querySelectorAll(':scope > :not(svg)'), {
-            autoAlpha: 0,
-            y: 22,
-            stagger: 0.09,
-            duration: 0.7,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: goodbye, start: 'top 85%', once: true },
-        });
+        '.story-goodbye > :not(svg)',
+    ].join(',')).concat(figures);
+    if (blocks.length) {
+        prepare(blocks);
+        ScrollTrigger.batch(blocks, { start: MOTION.start, once: true, onEnter: reveal });
     }
 
     // Interest bars grow along the month axis, one after another.
-    const timeline = document.querySelector('.interest-timeline');
-    if (timeline) {
-        gsap.from(timeline.querySelectorAll('.interest-bar'), {
-            scaleX: 0,
-            duration: 0.9,
-            stagger: 0.12,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: { trigger: timeline, start: 'top 80%', once: true },
+    const bars = gsap.utils.toArray('.interest-timeline .interest-bar');
+    if (bars.length) {
+        gsap.set(bars, { scaleX: 0 });
+        ScrollTrigger.create({
+            trigger: '.interest-timeline',
+            start: 'top 80%',
+            once: true,
+            onEnter: () => keepPace(gsap.to(bars, {
+                scaleX: 1,
+                duration: MOTION.duration * 1.4,
+                ease: MOTION.ease,
+                stagger: Math.min(0.1, 0.5 / bars.length),
+                clearProps: 'transform',
+            })),
         });
     }
 
     // Items revealed later by "Show more" should simply appear.
     document.querySelector('.news-toggle')?.addEventListener('click', () => {
-        gsap.set('#news .news-item', { autoAlpha: 1, y: 0 });
+        gsap.set('#news .news-item', { clearProps: 'opacity,visibility,transform' });
         ScrollTrigger.refresh();
     });
 }
 
-// The sea drawing drifts a little slower than the page.
+// Every interlude drawing drifts a little slower than the page. This one is
+// tied to the scroll itself, so it can never fall behind.
 function initSea() {
-    // every interlude drawing drifts a little slower than the page
-    document.querySelectorAll('.story-interlude, .idea-art').forEach(figure => {
-        const image = figure.querySelector('img');
-        if (!image) return;
-
-        gsap.from(figure, {
-            autoAlpha: 0, y: 40, scale: 0.96, duration: 1.1, ease: 'expo.out',
-            scrollTrigger: { trigger: figure, start: 'top 85%', once: true },
-        });
+    document.querySelectorAll('.story-interlude img, .idea-art img').forEach(image => {
         gsap.fromTo(image, { yPercent: -4 }, {
             yPercent: 4,
             ease: 'none',
-            scrollTrigger: { trigger: figure, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+            scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
         });
     });
 }

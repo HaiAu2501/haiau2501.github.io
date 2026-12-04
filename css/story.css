@@ -1141,13 +1141,11 @@ button.story-link { -webkit-appearance: none; appearance: none; }
         box-shadow: none;
     }
 
-    .story-site .event-stream .news-item,
-    .story-site .timeline-item,
+    /* News and timeline rows are not links, so they stay put under the
+       pointer: a row sliding sideways breaks the page's one left edge. */
     .story-site .metric-card {
         transition: background-color .25s ease, transform .35s var(--ease-out);
     }
-
-    .story-site .event-stream .news-item:hover { transform: translateX(6px); }
 
     .story-site .metric-card:hover { transform: translateY(-4px) rotate(-1.2deg); }
 
@@ -1256,10 +1254,6 @@ button.story-link { -webkit-appearance: none; appearance: none; }
 }
 
 .story-site .timeline-content .details em { color: var(--color-text-light); }
-
-@media (hover: hover) and (pointer: fine) {
-    .story-site .timeline-item:hover { background: transparent; transform: translateX(6px); }
-}
 
 /* ---------- Thesis: a small note under the degree, on the same left edge ---------- */
 
