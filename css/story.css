@@ -481,6 +481,15 @@ html {
 
 .chapter-links a { position: relative; text-decoration: none; }
 
+/* "(public version)" beside CV: this one is the page itself; tailored CVs are private */
+.chapter-links [data-print-cv] { white-space: nowrap; }
+
+.chapter-link-note {
+    color: var(--color-text-muted);
+    font-size: .85em;
+    font-weight: 500;
+}
+
 .story-site #about .about-research {
     margin-top: 0;
     padding: clamp(1.1rem, 3.5vw, 1.9rem);
