@@ -3,9 +3,9 @@
  * stylesheet turns the same page into a plain CV, so it never goes stale.
  * (Private CVs tailored to a job live in bin/, which git ignores.)
  *
- * Print: the page becomes a plain CV. Loaded with media="print",
- * so nothing here touches the screen. Name and links on top, then About,
- * Education, Publications, Experience, Awards and Interests. The drawings,
+ * Print: the page becomes a plain CV; nothing here touches the screen.
+ * Name, links and the update date on top, then About,
+ * Interests, Education, Publications, Experience and Awards. The drawings,
  * the motion and the conversational parts (News, Setbacks, Prospects) stay
  * on the web.
  */
@@ -163,6 +163,19 @@
     .chapter-links a[href^="mailto"]::before { content: "tuankiet.nv2501@gmail.com"; font-size: 9pt; }
     .chapter-links a[href*="github.com"]::before { content: "github.com/HaiAu2501"; font-size: 9pt; }
     .chapter-links [data-print-cv] { display: none !important; }
+
+    /* the date of the last commit, set at build time */
+    .chapter-intro { position: relative; }
+    .chapter-intro .cv-updated {
+        display: block !important;
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        margin: 0 !important;
+        color: var(--cv-muted);
+        font: 400 8.2pt/1.4 "DM Mono", ui-monospace, monospace;
+        white-space: nowrap;
+    }
     .chapter-links::after { content: "haiau2501.github.io"; color: var(--cv-ink); font-size: 9pt; font-weight: 600; }
 
     .story-site #about > p {

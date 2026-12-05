@@ -18,9 +18,9 @@
     <meta property="og:image:alt" content="Nguyen Viet Tuan Kiet, with a blue pencil drawing of a smiling boy.">
     <meta name="twitter:card" content="summary_large_image">
     <title>Nguyen Viet Tuan Kiet</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght,SOFT@9..144,400,70;9..144,600,70&amp;display=swap" rel="stylesheet">
+    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/story.css">
     <link rel="stylesheet" href="/css/print.css">
@@ -93,6 +93,7 @@
                         <a href="https://scholar.google.com/citations?user=opdHOGgAAAAJ">Google Scholar</a>
                         <a href="#cv" data-print-cv>CV&nbsp;<span class="chapter-link-note">(public version)</span></a>
                     </div>
+                    <p class="cv-updated">Updated <!-- site:updated --></p>
                 </header>
                 <p>
                     I am a recent Computer Science graduate of the School of Infor&shy;mation and Commu&shy;ni&shy;cation Tech&shy;nol&shy;ogy
@@ -633,7 +634,7 @@
                     </div>
                 </div>
                 <footer class="story-footer">
-                    <p>&copy; Nguyen Viet Tuan Kiet</p>
+                    <p>&copy; Nguyen Viet Tuan Kiet <span class="site-updated"><span class="site-updated-sep" aria-hidden="true">· </span>Last updated <!-- site:updated --></span></p>
                     <a href="#hello">Back to the beginning ↑</a>
                 </footer>
             </div>

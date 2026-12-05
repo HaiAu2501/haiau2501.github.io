@@ -1193,6 +1193,11 @@ button.story-link { -webkit-appearance: none; appearance: none; }
 
 .story-footer p { margin: 0; }
 
+.site-updated { white-space: nowrap; }
+
+/* printed in the CV header only */
+.cv-updated { display: none; }
+
 .story-footer a { font-weight: 600; }
 
 .story-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -1238,6 +1243,11 @@ button.story-link { -webkit-appearance: none; appearance: none; }
 
 
     .story-footer { justify-content: center; text-align: center; }
+
+    /* the date gets its own line rather than splitting the name */
+    .site-updated { display: block; }
+
+    .site-updated-sep { display: none; }
 
     .story-hello { grid-template-columns: 1fr; text-align: center; padding: 2.1rem 1.05rem 2.5rem; min-height: auto; }
 
