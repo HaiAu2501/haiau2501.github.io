@@ -630,7 +630,36 @@ html {
 
 .story-site .event-stream .news-date { color: var(--story-ink); font-family: var(--font-date); }
 
-.story-site .event-stream .news-item[data-event="accepted"] .news-date { color: var(--story-blue); }
+/* the research topics in About are never hyphenated mid-word */
+.story-site #about .about-now strong { -webkit-hyphens: none; hyphens: none; }
+.story-site #about .about-now .nowrap { white-space: nowrap; }
+
+/* an accepted paper gets the site's yellow star, so the good news reads at
+   a glance; the date itself stays the same ink. Phones: right after the date.
+   Wider screens: hung in the margin left of the date, as the date column is
+   too narrow to hold it. */
+.story-site #news .news-item[data-event="accepted"] .news-date::after {
+    content: "";
+    display: inline-block;
+    width: .95em;
+    height: .95em;
+    margin-left: .4em;
+    vertical-align: -.12em;
+    background: var(--crayon-yellow);
+    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.8L14.82 8.92L22.46 9.4L16.57 14.28L18.47 21.7L12 17.6L5.53 21.7L7.43 14.28L1.54 9.4L9.18 8.92Z' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.8L14.82 8.92L22.46 9.4L16.57 14.28L18.47 21.7L12 17.6L5.53 21.7L7.43 14.28L1.54 9.4L9.18 8.92Z' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+}
+
+@media (min-width: 901px) {
+    .story-site #news .news-item[data-event="accepted"] .news-date { position: relative; }
+    .story-site #news .news-item[data-event="accepted"] .news-date::after {
+        position: absolute;
+        top: 50%;
+        right: calc(100% + .55em);
+        margin: 0;
+        transform: translateY(-50%);
+    }
+}
 
 .story-site #news .news-content-gold { color: var(--story-ink); text-decoration: underline; text-underline-offset: 3px; }
 

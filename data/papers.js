@@ -49,6 +49,7 @@ export const papers = [
         authors: [ME, 'Anonymous authors'],
         tags: ['under-review'],
         line: 'Under review',
+        summary: 'To be updated after the review',
         keywords: 'Anonymous keyword',
         links: [],
         note: '[paper, code coming soon]',
