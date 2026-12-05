@@ -678,6 +678,27 @@ html {
 
 .story-site .pub-title br { display: none; }
 
+/* a long title breaks between its phrases, never in the middle of one:
+   each phrase stays whole on a line when it can (wide screens only; on
+   phones the title simply wraps) */
+@media (min-width: 901px) {
+    .story-site .pub-title .pub-phrase { display: inline-block; }
+
+    .story-site .pub-title br.pub-break { display: inline; }
+}
+
+/* wide cards: title, authors, venue, TL;DR and the tag row sit one even
+   step apart (12px of white between one line's baseline and the next line's
+   capitals, or the top of the tags). Measured on the ink, so the margins
+   below make up for the different font sizes and line heights. */
+@media (min-width: 901px) {
+    .story-site .pub-authors { margin-top: -.09rem; }
+
+    .story-site .pub-details { margin-top: .17rem; gap: .23rem; }
+
+    .story-site .pub-links { margin-top: .24rem; }
+}
+
 /* phones: a publication is exactly three rows (title, authors, one line in a
    single format naming where it appeared) and a tap opens the paper. The tag
    chips and the details stay for wide screens. */
@@ -1201,6 +1222,78 @@ button.story-link { -webkit-appearance: none; appearance: none; }
 .story-footer a { font-weight: 600; }
 
 .story-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Margin notes ----------
+   A few handwritten asides with a pencil arrow, written into the empty space
+   right next to what they talk about: after the last line of a title
+   (data-after="selector"), just left of something (data-before), or by a
+   section title with a long arrow down to a line (data-to). The
+   script measures the free room and sets .is-placed with left/top; where the
+   room runs out (phones) a note sits as one short line under its card, or is
+   left out when it says data-narrow="hide". */
+
+.margin-anchor { position: relative; }
+
+.margin-note {
+    display: block;
+    margin: .2rem 0 0;
+    color: var(--story-ink);
+    font: 500 1.5rem/1 "Caveat", "Comic Sans MS", cursive;
+    text-align: right;
+    pointer-events: none;
+}
+
+.margin-note-text { display: inline-block; transform: rotate(-2deg); }
+
+.margin-arrow {
+    display: inline-block;
+    width: 1.8rem;
+    height: 1.2rem;
+    margin-right: .25rem;
+    vertical-align: .05em;
+    color: var(--crayon-blue);
+    overflow: visible;
+    transform: scaleY(-1); /* under the card the arrow points up at it */
+}
+
+.margin-arrow path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.margin-note[data-narrow="hide"] { display: none; }
+
+/* beside its target: the arrow leaves the note's top corner and ends,
+   pointing down, right at the target */
+.margin-note.is-placed {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    width: max-content;
+    margin: 0;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.margin-note.is-placed .margin-arrow {
+    position: absolute;
+    top: -.25rem;
+    right: calc(100% + .3rem);
+    width: 2.7rem;
+    height: 1.8rem;
+    margin: 0;
+    transform: none;
+}
+
+.margin-note.is-placed[data-before] .margin-arrow { right: auto; left: calc(100% + .3rem); transform: scaleX(-1); }
+
+/* a long arrow drawn to fit (its box is set by the script) */
+.margin-note.is-pointing .margin-arrow { right: auto; transform: none; }
+
+.margin-note.is-pointing .margin-arrow path { stroke-width: 1.9; }
 
 /* ---------- Gentle hover states ---------- */
 

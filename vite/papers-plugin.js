@@ -24,7 +24,15 @@ const CHECK = '<svg class="icon-check" xmlns="http://www.w3.org/2000/svg" viewBo
 const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
 const attr = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const plain = html => html.replace(/&#8209;/g, '\u2011').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+const plain = html => html.replace(/ \|\|? /g, ' ').replace(/&#8209;/g, '\u2011').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+
+// 'Part one | part two' -> two phrases; on wide screens a two-line title
+// breaks only between them (see .pub-phrase in story.css). ' || ' is a break
+// that always happens on wide screens.
+const titled = title => (/ \|\|? /.test(title)
+    ? title.split(' || ').map(line => line.split(' | ')
+        .map(part => `<span class="pub-phrase">${part}</span>`).join(' ')).join('<br class="pub-break"> ')
+    : title);
 
 function chip(tag, where) {
     if (STATUS[tag]) {
@@ -43,6 +51,14 @@ function authors(paper, me) {
     }).join('&nbsp;<span class="author-separator" aria-hidden="true">·</span> ');
 }
 
+// { text, after: '.pub-title' } or { text, before: '.pub-count' }; a plain
+// string sits under the card
+function marginNote(margin) {
+    const { text, after, before } = typeof margin === 'string' ? { text: margin } : margin;
+    const place = after ? ` data-after="${attr(after)}"` : before ? ` data-before="${attr(before)}"` : '';
+    return `<span class="margin-note"${place} role="note">${text}</span>`;
+}
+
 function card(paper, me) {
     const clip = paper.clip === false ? '' : ' pub-line-clip';
     const classes = ['pub-item', paper.anonymous && 'pub-anonymous', paper.long && 'pub-long-paper'].filter(Boolean).join(' ');
@@ -55,7 +71,7 @@ function card(paper, me) {
                         <div class="pub-content">
                             <button class="pub-toggle" type="button" aria-expanded="false">
                                 <span class="pub-toggle-main">
-                                    <h3 class="pub-title${clip}">${paper.title}</h3>
+                                    <h3 class="pub-title${clip}">${titled(paper.title)}</h3>
                                     <div class="pub-authors${clip}">
                                         <span class="pub-author-list">${authors(paper, me)}</span>
                                     </div>${paper.summary ? `
@@ -71,7 +87,9 @@ function card(paper, me) {
                             </button>
                             <div class="pub-details">${paper.venue ? `
                                 <div class="pub-venue">${paper.venue}</div>` : ''}
-                                <div class="pub-keywords"><strong>Keywords:</strong> ${paper.keywords}</div>
+                                ${paper.summary
+                                    ? `<div class="pub-keywords pub-tldr"><strong>TL;DR:</strong> ${paper.summary}</div>`
+                                    : `<div class="pub-keywords"><strong>Keywords:</strong> ${paper.keywords}</div>`}
                                 <div class="pub-links">
                                     ${[
                                         ...paper.tags.map(tag => chip(tag, 'links')),
@@ -80,7 +98,8 @@ function card(paper, me) {
                                     ].filter(Boolean).join('\n                                    ')}
                                 </div>
                             </div>
-                        </div>
+                        </div>${paper.margin ? `
+                        ${marginNote(paper.margin)}` : ''}
                     </div>${paper.gallery ? gallery(paper.gallery) : ''}`;
 }
 
@@ -123,7 +142,7 @@ function interest(papers, key) {
     [...papers].reverse().forEach(paper => {
         const topic = paper.interest;
         if (topic === key && paper.links.length) {
-            rows.push(`<li><a href="${attr(paper.links[0][1])}">${paper.title}</a></li>`);
+            rows.push(`<li><a href="${attr(paper.links[0][1])}">${paper.title.replace(/ \|\|? /g, ' ')}</a></li>`);
         } else if (topic && typeof topic === 'object' && topic[key]) {
             for (let i = 0; i < topic[key]; i += 1) rows.push('<li class="is-anonymous">Anonymous submission</li>');
         }

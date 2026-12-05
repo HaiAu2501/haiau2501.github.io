@@ -105,7 +105,255 @@ export function initCrayon() {
     decorateEmphasis(motion);
     initIdeaSparks();
     initHighlighter(motion);
+    initMarginNotes(motion);
     if (motion) initTapDoodles();
+}
+
+// Handwritten asides (.margin-note): the words are written out left to right,
+// then a pencil arrow is drawn from them to what they talk about. The arrow
+// runs from the note's top corner and ends in a small open head.
+const ARROW = ['M44 7 C 32 3, 15 6, 7 22', 'M7 22 L14.3 16.8', 'M7 22 L6.8 13'];
+
+// the boxes of the words inside root, line by line, leaving out `skip`;
+// with `settle`, each box is moved to where its line comes to rest once an
+// entrance animation inside that element has finished
+function wordBoxes(root, skip = [], settle = null) {
+    const boxes = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.data.trim() || skip.some(el => el.contains(node))) continue;
+        range.selectNodeContents(node);
+        const rest = settle ? drift(node.parentElement, settle) : r => r;
+        boxes.push(...[...range.getClientRects()].filter(r => r.width > 1 && r.height > 1).map(rest));
+    }
+    return boxes;
+}
+
+// how far el (and its parents inside the anchor) is still shifted by an
+// entrance animation, so a note is placed where things come to rest
+function drift(el, anchor) {
+    let dx = 0;
+    let dy = 0;
+    for (let node = el; node && node !== anchor; node = node.parentElement) {
+        const t = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+        dx += t.m41;
+        dy += t.m42;
+    }
+    return (r) => DOMRect.fromRect({ x: r.x - dx, y: r.y - dy, width: r.width, height: r.height });
+}
+
+const sameBox = (a, b) => b && Math.abs(a.left - b.left) < 0.5 && Math.abs(a.top - b.top) < 0.5;
+
+function resetArrow(svg) {
+    svg.setAttribute('viewBox', '0 0 48 32');
+    svg.removeAttribute('style');
+    svg.querySelectorAll('path').forEach((path, i) => path.setAttribute('d', ARROW[i]));
+}
+
+// Write the note into the free space next to what it talks about:
+//   data-after   right after the last line of that element
+//   data-before  just left of that element
+//   data-to      in the free band under the section's title, ending where
+//                that element's sentence ends, with a short stroke down onto it
+// If it would run past the edge, or the note or its arrow would touch other
+// words, it goes back to its quiet place under the card (or out of sight,
+// for data-narrow="hide").
+function placeNote(note) {
+    const anchor = note.parentElement;
+    const svg = note.querySelector('.margin-arrow');
+    const mode = ['after', 'before', 'to'].find(key => note.dataset[key]);
+    const target = mode && anchor.querySelector(note.dataset[mode]);
+    note.classList.remove('is-placed', 'is-pointing');
+    note.style.left = '';
+    note.style.top = '';
+    if (svg) resetArrow(svg);
+    if (!target) return;
+
+    note.classList.add('is-placed');
+    if (mode === 'to') note.classList.add('is-pointing');
+    const fail = () => {
+        note.classList.remove('is-placed', 'is-pointing');
+        if (svg) resetArrow(svg);
+    };
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const reach = 2.66 * rem;   // short arrow: from the note's side to its tip
+    const drop = 1 * rem;       // short arrow: from the note's top down to its tip
+    const box = anchor.getBoundingClientRect();
+    const style = getComputedStyle(anchor);
+    const inner = { left: box.left + parseFloat(style.paddingLeft), right: box.right - parseFloat(style.paddingRight) };
+    const width = note.offsetWidth;
+    const height = note.offsetHeight;
+    const clear = 12;
+
+    let x;
+    let y;
+    let skip = null;       // the word box the arrow lands on
+    let curve = null;
+    if (mode === 'after') {
+        const raw = wordBoxes(target).at(-1);
+        if (!raw) return fail();
+        skip = raw;
+        const last = drift(target, anchor)(raw);
+        x = last.right + 6 + reach;
+        y = last.top + last.height * 0.5 - drop;
+    } else if (mode === 'before') {
+        const t = target.getBoundingClientRect();
+        x = t.left - 6 - reach - width;
+        y = t.top + t.height * 0.35 - drop;
+    } else {
+        const title = anchor.querySelector('.section-title');
+        const titleLine = title && wordBoxes(title).at(-1);
+        const lines = wordBoxes(target);
+        if (!titleLine || !lines.length) return fail();
+        const head = drift(title, anchor)(titleLine);
+        const rest = drift(target, anchor);
+        // the words sit in the free band between the title and the first
+        // line under it, ending where the target sentence ends; a short
+        // pencil stroke drops from them onto that sentence's last words
+        // (or, on a narrow screen where that would cross other lines, onto
+        // the end of its first line)
+        const below = wordBoxes(anchor, [note, title], anchor).filter(r => r.top > head.bottom - 2);
+        if (!below.length) return fail();
+        // measured on the ink, not the font boxes: from the title's baseline
+        // (a fifth of its box above the bottom) to the tops of the capitals
+        // on the first line below (a fifth of that box below its top)
+        const first = below.reduce((a, b) => (b.top < a.top ? b : a));
+        const gapTop = head.bottom - head.height * 0.2;
+        const gapBottom = first.top + first.height * 0.2;
+        if (gapBottom - gapTop < height + 4) return fail();
+        y = (gapTop + gapBottom) / 2 - height / 2;
+        curve = [];
+        for (const raw of [...new Set([lines.at(-1), lines[0]])]) {
+            const land = rest(raw);
+            const to = { x: land.right - 14, y: land.top - 4 };
+            for (const shift of [0, 16, 32, 48, 64]) {
+                const nx = Math.min(inner.right, land.right + shift) - width;
+                const from = { x: nx + width - 12, y: y + height + 5 };
+                const fall = to.y - from.y;
+                if (fall < 14) continue;
+                const bend = Math.min(16, fall * 0.25);
+                curve.push(Object.assign(
+                    [from, { x: from.x + bend, y: from.y + fall * 0.4 }, { x: to.x + bend, y: to.y - fall * 0.45 }, to],
+                    { x: nx, land },
+                ));
+            }
+        }
+    }
+
+    // the note (and a short arrow) must stay inside and clear of other words
+    const words = wordBoxes(anchor, mode === 'before' ? [note, target] : [note], anchor)
+        .filter(r => !sameBox(r, skip && drift(target, anchor)(skip)));
+    const touches = (l, t, r, b, except = null) => words.some(w => !sameBox(w, except)
+        && w.right > l && w.left < r && w.bottom > t && w.top < b);
+    const placeable = nx => {
+        const left = mode === 'after' ? nx - reach : nx;
+        const right = mode === 'before' ? nx + width + reach : nx + width;
+        return left >= inner.left && right <= inner.right
+            && !touches(left - clear, y + 6, right + clear, y + height - 6);
+    };
+    if (!curve && !placeable(x)) return fail();
+
+    if (curve) {
+        // a long pencil arrow, checked point by point so it never crosses
+        // words or leaves the column
+        const point = ([p0, p1, p2, p3], t) => {
+            const u = 1 - t;
+            return {
+                x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+                y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+            };
+        };
+        const free = c => Array.from({ length: 33 }, (_, i) => point(c, i / 32))
+            .every(p => p.x < inner.right - 4 && !touches(p.x - 6, p.y - 6, p.x + 6, p.y + 6, c.land));
+        const chosen = curve.find(c => (c.x === undefined || placeable(c.x)) && free(c));
+        if (!chosen) return fail();
+        if (chosen.x !== undefined) x = chosen.x;
+        const [p0, p1, p2, p3] = chosen;
+        const back = { x: p2.x - p3.x, y: p2.y - p3.y };
+        const n = Math.hypot(back.x, back.y) || 1;
+        const wing = angle => {
+            const c = Math.cos(angle);
+            const s = Math.sin(angle);
+            return { x: p3.x + 10 * (back.x * c - back.y * s) / n, y: p3.y + 10 * (back.x * s + back.y * c) / n };
+        };
+        const [w1, w2] = [wing(0.5), wing(-0.5)];
+        const xs = [p0.x, p1.x, p2.x, p3.x, w1.x, w2.x];
+        const ys = [p0.y, p1.y, p2.y, p3.y, w1.y, w2.y];
+        const pad = 6;
+        const bx = Math.min(...xs) - pad;
+        const by = Math.min(...ys) - pad;
+        const bw = Math.max(...xs) + pad - bx;
+        const bh = Math.max(...ys) + pad - by;
+        const f = v => v.toFixed(1);
+        svg.setAttribute('viewBox', `${f(bx)} ${f(by)} ${f(bw)} ${f(bh)}`);
+        Object.assign(svg.style, { left: `${bx - x}px`, top: `${by - y}px`, width: `${bw}px`, height: `${bh}px` });
+        const [stem, wingA, wingB] = svg.querySelectorAll('path');
+        stem.setAttribute('d', `M${f(p0.x)} ${f(p0.y)} C ${f(p1.x)} ${f(p1.y)}, ${f(p2.x)} ${f(p2.y)}, ${f(p3.x)} ${f(p3.y)}`);
+        wingA.setAttribute('d', `M${f(p3.x)} ${f(p3.y)} L${f(w1.x)} ${f(w1.y)}`);
+        wingB.setAttribute('d', `M${f(p3.x)} ${f(p3.y)} L${f(w2.x)} ${f(w2.y)}`);
+    }
+
+    note.style.left = `${x - box.left - anchor.clientLeft}px`;
+    note.style.top = `${y - box.top - anchor.clientTop}px`;
+}
+
+function initMarginNotes(motion) {
+    const notes = document.querySelectorAll('.margin-note');
+    const placeAll = () => notes.forEach(placeNote);
+    const resized = new ResizeObserver(entries => entries.forEach(entry =>
+        entry.target.querySelectorAll(':scope > .margin-note').forEach(placeNote)));
+    notes.forEach(note => resized.observe(note.parentElement));
+    document.fonts?.ready.then(placeAll);
+    document.fonts?.addEventListener('loadingdone', placeAll);
+
+    notes.forEach(note => {
+        const text = document.createElement('span');
+        text.className = 'margin-note-text';
+        text.append(...note.childNodes);
+
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 48 32');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.setAttribute('class', 'margin-arrow');
+        const strokes = ARROW.map(d => {
+            const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('pathLength', '1');
+            svg.appendChild(path);
+            return path;
+        });
+        note.append(svg, text);
+
+        if (!motion) return;
+        const hidden = { clipPath: 'inset(-30% 100% -30% 0)' };
+        const shown = { clipPath: 'inset(-30% 0% -30% 0)' };
+        gsap.set(text, hidden);
+        gsap.set(strokes, { strokeDasharray: 1, strokeDashoffset: 1 });
+
+        ScrollTrigger.create({
+            trigger: note.parentElement,
+            start: 'top 80%',
+            once: true,
+            onEnter: () => {
+                // a note this screen does not show is simply left finished
+                if (!note.getClientRects().length) {
+                    gsap.set(text, { clearProps: 'clipPath' });
+                    gsap.set(strokes, { strokeDashoffset: 0 });
+                    return;
+                }
+                keepPace(gsap.timeline({
+                    delay: 0.35,
+                    onStart: () => placeNote(note),
+                    onComplete: () => gsap.set(text, { clearProps: 'clipPath' }),
+                })
+                    .fromTo(text, hidden, { ...shown, duration: 0.8, ease: 'power1.inOut' })
+                    .to(strokes[0], { strokeDashoffset: 0, duration: 0.45, ease: 'power2.inOut' }, '-=0.1')
+                    .to(strokes.slice(1), { strokeDashoffset: 0, duration: 0.16, stagger: 0.07, ease: 'power1.out' }));
+            },
+        });
+    });
 }
 
 function decorateEmphasis(motion) {

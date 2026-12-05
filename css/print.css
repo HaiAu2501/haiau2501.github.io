@@ -164,6 +164,13 @@
     .chapter-links a[href*="github.com"]::before { content: "github.com/HaiAu2501"; font-size: 9pt; }
     .chapter-links [data-print-cv] { display: none !important; }
 
+    .pub-phrase { display: inline !important; }
+
+    .pub-title br.pub-break { display: none !important; }
+
+    /* handwritten asides belong to the web */
+    .margin-note { display: none !important; }
+
     /* the date of the last commit, set at build time */
     .chapter-intro { position: relative; }
     .chapter-intro .cv-updated {
