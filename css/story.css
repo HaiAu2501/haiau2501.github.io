@@ -664,19 +664,25 @@ html {
 .story-site #news .news-content-gold { color: var(--story-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 .story-site .news-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    margin-top: 1rem;
-    padding: .45rem 1.1rem;
-    border: 1.5px dashed var(--crayon-sky);
-    border-radius: 999px;
+    display: inline-block;
+    margin-top: .8rem;
+    padding: .2rem 0;
+    border: 0;
+    background: none;
     color: var(--story-ink);
-    font-weight: 600;
-    transition: background-color .25s ease, transform .3s var(--ease-out);
+    font: 500 1.45rem/1.1 "Caveat", "Comic Sans MS", cursive;
+    transform: rotate(-1.5deg);
+    text-decoration: underline wavy transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: .3em;
+    transition: text-decoration-color .3s ease;
 }
 
-.story-site .news-toggle:hover { background: var(--story-milk); transform: translateY(-2px); }
+.story-site .news-toggle::after { content: " \2192"; }
+.story-site .news-toggle[aria-expanded="true"]::after { content: " \2191"; }
+
+.story-site .news-toggle:hover,
+.story-site .news-toggle:focus-visible { text-decoration-color: var(--crayon-sky); }
 
 /* ---------- Education / experience / awards (rows, see below) ---------- */
 

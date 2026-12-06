@@ -140,7 +140,7 @@ function initNewsToggle() {
     panel.append(inner);
     newsList.after(panel);
 
-    const label = open => (open ? 'Show less' : `Show more (${extra.length} more)`);
+    const label = open => (open ? 'Just the recent ones' : `How it all started (${extra.length} earlier)`);
     const toggle = document.createElement('button');
     toggle.className = 'news-toggle';
     toggle.type = 'button';
@@ -171,7 +171,7 @@ function initFolds() {
             paceFold(panel);
             panel.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
-            toggle.textContent = open ? 'Show less' : closedLabel;
+            toggle.textContent = open ? (toggle.dataset.openLabel || 'Fold it away') : closedLabel;
         });
     });
 }
