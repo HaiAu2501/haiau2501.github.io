@@ -225,7 +225,7 @@ export const papers = [
         interest: 'aad',
         gallery: {
             id: 'motif',
-            caption: 'MOTIF at AAAI 2026 in Singapore: the oral talk and the poster session.',
+            caption: 'MOTIF at AAAI 2026 in Singapore: the oral talk and the poster session. (I couldn’t attend because I had a final exam that day.)',
             photos: [
                 { full: '/gallery/motif-1.webp', thumb: '/assets/gallery/web/motif-1-thumb.webp', width: 560, height: 420, alt: 'Presenting MOTIF as an oral talk at AAAI 2026' },
                 { full: '/gallery/motif-3.webp', thumb: '/assets/gallery/web/motif-3-thumb.webp', width: 560, height: 466, alt: 'In front of the AAAI sign in Singapore' },
