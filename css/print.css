@@ -257,6 +257,16 @@
 
     /* ---------- publications: every card open, as a reference list ---------- */
 
+    .story-site .section .publication-print-summary {
+        display: block;
+        margin: 0 0 6pt;
+        color: var(--cv-muted);
+        font-size: 8.8pt;
+        break-after: avoid;
+    }
+
+    .publication-print-summary strong { color: var(--cv-ink); }
+
     .story-site .publications-list {
         display: grid !important;
         gap: 4pt;

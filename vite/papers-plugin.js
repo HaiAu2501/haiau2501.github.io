@@ -2,7 +2,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /**
  * Builds every paper-shaped part of index.html from data/papers.js:
- *   <!-- papers:metrics -->          the three count cards
+ *   <!-- papers:metrics -->          the web cards and printed CV summary
  *   <!-- papers:list -->             the Publications cards
  *   <!-- papers:interest KEY -->     the numbered list under an Interest
  *   <!-- papers:jsonld -->           structured data for search engines
@@ -129,9 +129,13 @@ function metrics(papers, me) {
     const first = publicPapers.filter(paper => plain(paper.authors[0]).replace(/\*$/, '') === me).length;
     const astar = publicPapers.filter(paper => paper.astar).length;
     const oral = publicPapers.filter(paper => paper.tags.includes('oral')).length;
-    return `<div class="metric-card metric-card-red"><strong>${astar}</strong><span>A* papers</span></div>
-                    <div class="metric-card metric-card-champagne"><strong>${first}/${publicPapers.length}</strong><span>First author</span></div>
-                    <div class="metric-card metric-card-white"><strong>${String(oral).padStart(2, '0')}</strong><span>AAAI oral</span></div>`;
+    const firstAuthorRatio = `${first}/${publicPapers.length}`;
+    return `<div class="publication-metrics" aria-label="Publication metrics">
+                    <div class="metric-card metric-card-red"><strong>${astar}</strong><span>A* papers</span></div>
+                    <div class="metric-card metric-card-champagne"><strong>${firstAuthorRatio}</strong><span>First author</span></div>
+                    <div class="metric-card metric-card-white"><strong>${String(oral).padStart(2, '0')}</strong><span>AAAI oral</span></div>
+                </div>
+                <p class="publication-print-summary"><strong>${firstAuthorRatio}</strong> first-author papers · <strong>${astar}</strong> A* papers</p>`;
 }
 
 // Oldest first, the way each topic grew.

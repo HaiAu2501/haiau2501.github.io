@@ -691,7 +691,7 @@ html {
 
 /* ---------- Publications ---------- */
 
-
+.publication-print-summary { display: none; }
 
 .story-site .metric-card {
     color: var(--story-dark);
