@@ -24,7 +24,20 @@ document.addEventListener('DOMContentLoaded', () => {
     initStoryEffects();
 
     initVisitorToggle();
+    restoreInitialChapter();
 });
+
+function restoreInitialChapter() {
+    const hash = window.location.hash;
+    const chapter = document.getElementById(hash.slice(1));
+    if (!chapter?.matches('#story-pages section')) return;
+
+    // Chapter setup changes the layout and can interrupt the browser's initial
+    // smooth jump. Land on the chapter after setup, before the next paint.
+    requestAnimationFrame(() => {
+        if (window.location.hash === hash) chapter.scrollIntoView({ behavior: 'instant' });
+    });
+}
 
 function initScrollChapters() {
     const header = document.querySelector('.story-header');
