@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initGreeting();
     initNewsToggle();
     initFolds();
-    initPublicCV();
     initPublicationAccordion();
     initPaperFigures();
     initPhotoLightbox();
@@ -172,23 +171,6 @@ function initFolds() {
             panel.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
             toggle.textContent = open ? (toggle.dataset.openLabel || 'Fold it away') : closedLabel;
-        });
-    });
-}
-
-/**
- * The public CV is this page, printed (see css/print.css). The "CV" link
- * opens the print dialog; while it is open the title names the file, so
- * "Save as PDF" suggests a sensible file name.
- */
-function initPublicCV() {
-    const title = document.title;
-    window.addEventListener('beforeprint', () => { document.title = `${title} – CV`; });
-    window.addEventListener('afterprint', () => { document.title = title; });
-    document.querySelectorAll('[data-print-cv]').forEach(link => {
-        link.addEventListener('click', event => {
-            event.preventDefault();
-            window.print();
         });
     });
 }

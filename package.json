@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:cv": "node scripts/build-cv.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -15,6 +15,7 @@ Useful commands:
 
 - `npm run dev` — start the local development server.
 - `npm run build` — produce a production build in `dist/`.
+- `npm run build:cv` — export `dist/cv.pdf` from the production build using Google Chrome. Run after `npm run build`. Set `CHROME_BIN` if Chrome is installed at a custom path.
 - `npm run preview` — serve the production build locally.
 
 GSAP-driven site animation lives in `js/animations.js`. Keep new motion subtle and preserve the `prefers-reduced-motion` opt-out.
@@ -41,7 +42,7 @@ GSAP-driven site animation lives in `js/animations.js`. Keep new motion subtle a
 ## 🚀 Quick Start
 
 1. **Add your photo**: Place your profile photo at `assets/images/avatar.jpg`
-2. **Public CV**: the "CV" link prints this page as a CV (`css/print.css`); private, job-specific CVs go in `bin/`, which git ignores
+2. **Public CV**: the "CV" link opens `/cv.pdf`. GitHub Actions exports it from the built homepage using `css/print.css` on every push to `main`. Run the build and CV export before previewing the link locally. Private, job-specific CVs go in `bin/`, which git ignores.
 3. **Edit content**: Update `index.html` with your information
 4. **Deploy**: Push to GitHub and enable GitHub Pages
 

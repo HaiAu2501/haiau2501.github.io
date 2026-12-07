@@ -1,6 +1,5 @@
 /*
- * The public CV. The "CV" link on the page opens the print dialog, and this
- * stylesheet turns the same page into a plain CV, so it never goes stale.
+ * GitHub Actions uses this stylesheet to export the site as the public CV.
  * (Private CVs tailored to a job live in bin/, which git ignores.)
  *
  * Print: the page becomes a plain CV; nothing here touches the screen.
@@ -162,7 +161,7 @@
     .chapter-links a[href*="github.com"] { font-size: 0 !important; }
     .chapter-links a[href^="mailto"]::before { content: "tuankiet.nv2501@gmail.com"; font-size: 9pt; }
     .chapter-links a[href*="github.com"]::before { content: "github.com/HaiAu2501"; font-size: 9pt; }
-    .chapter-links [data-print-cv] { display: none !important; }
+    .chapter-links .chapter-cv-link { display: none !important; }
 
     .pub-phrase { display: inline !important; }
 
