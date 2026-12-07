@@ -125,15 +125,13 @@ function list(papers, me) {
 }
 
 function metrics(papers, me) {
-    const mine = paper => plain(paper.authors[0]).replace(/\*$/, '') === me;
-    const total = papers.reduce((sum, p) => sum + (p.count || 1), 0);
-    const first = papers.filter(mine).reduce((sum, p) => sum + (p.count || 1), 0);
-    const astar = papers.filter(p => p.astar && mine(p)).length;
-    const oral = papers.filter(p => p.tags.includes('oral')).length;
-    const two = n => String(n).padStart(2, '0');
-    return `<div class="metric-card metric-card-red"><strong>${two(astar)}</strong><span>A* first author</span></div>
-                    <div class="metric-card metric-card-champagne"><strong>${first}/${total}</strong><span>First author</span></div>
-                    <div class="metric-card metric-card-white"><strong>${two(oral)}</strong><span>AAAI oral</span></div>`;
+    const publicPapers = papers.filter(paper => !paper.anonymous);
+    const first = publicPapers.filter(paper => plain(paper.authors[0]).replace(/\*$/, '') === me).length;
+    const astar = publicPapers.filter(paper => paper.astar).length;
+    const oral = publicPapers.filter(paper => paper.tags.includes('oral')).length;
+    return `<div class="metric-card metric-card-red"><strong>${astar}</strong><span>A* papers</span></div>
+                    <div class="metric-card metric-card-champagne"><strong>${first}/${publicPapers.length}</strong><span>First author</span></div>
+                    <div class="metric-card metric-card-white"><strong>${String(oral).padStart(2, '0')}</strong><span>AAAI oral</span></div>`;
 }
 
 // Oldest first, the way each topic grew.
