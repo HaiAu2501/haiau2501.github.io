@@ -53,7 +53,7 @@
     --container-padding: 2rem;
 }
 
-:root[data-theme="light"] {
+:root.story-theme {
     --color-bg: #ffffff;
     --color-surface: #ffffff;
     --color-surface-hover: #fffbeb;
@@ -96,7 +96,7 @@ html {
     color-scheme: dark;
 }
 
-:root[data-theme="light"] {
+:root.story-theme {
     color-scheme: light;
 }
 
@@ -1157,7 +1157,7 @@ img {
     padding: 0.35rem 0 0.2rem;
 }
 
-:root[data-theme="light"] .ongoing-visual {
+:root.story-theme .ongoing-visual {
     --ov-champ: #c9a45a;
     --ov-white: var(--color-text-light);
 }

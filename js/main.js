@@ -12,6 +12,7 @@ import { initCrayon } from './crayon.js';
 document.addEventListener('DOMContentLoaded', () => {
     initScrollChapters();
     initMobileMenu();
+    initThemeToggle();
     initMoreAbout();
     initInterestPapers();
     initGreeting();
@@ -402,4 +403,27 @@ function initMobileMenu() {
         }
     });
     window.matchMedia('(min-width: 701px)').addEventListener('change', () => setOpen(false));
+}
+
+function initThemeToggle() {
+    const root = document.documentElement;
+    const helloToggle = document.querySelector('.theme-switch');
+    const hintToggle = helloToggle.cloneNode(true);
+    document.querySelector('.theme-hint-control').replaceWith(hintToggle);
+    const toggles = [helloToggle, hintToggle];
+    function render() {
+        const dark = root.dataset.theme === 'dark';
+        for (const toggle of toggles) {
+            toggle.setAttribute('aria-checked', String(dark));
+            toggle.title = dark ? 'Switch to day mode' : 'Switch to night mode';
+        }
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#ffffff';
+    }
+    function switchTheme() {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('story-theme', root.dataset.theme); } catch {}
+        render();
+    }
+    toggles.forEach(toggle => toggle.addEventListener('click', switchTheme));
+    render();
 }
